@@ -1,73 +1,547 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
-    <meta charset="UTF-8">
-    <title>NorthWaves ADHD Edition</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #111;
-            color: #f5f5f5;
-            text-align: center;
-        }
-        header {
-            background: url('mockup.jpg') no-repeat center center;
-            background-size: cover;
-            height: 100vh;
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            padding-bottom: 50px;
-            flex-direction: column;
-            color: #fff;
-        }
-        header h1 {
-            font-size: 2em;
-            margin: 0 20px;
-        }
-        .buttons {
-            margin-top: 15px;
-        }
-        .buttons a {
-            text-decoration: none;
-            background-color: #fff;
-            color: #111;
-            padding: 10px 20px;
-            margin: 0 10px;
-            border-radius: 5px;
-            font-weight: bold;
-        }
-        section {
-            padding: 30px 20px;
-        }
-        footer {
-            background-color: #000;
-            padding: 20px;
-            font-size: 0.9em;
-        }
-        footer a {
-            color: #00acee;
-            text-decoration: none;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NorthWaves – Nu kör vi</title>
+<meta name="description" content="NorthWaves motivationssajt. Sluta fundera. Välj en grej, kör fem minuter, bocka av. ADHD is not a limit – it's a frequency.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0b0b0c;
+  --ink-2: #151517;
+  --ink-3: #1f1f23;
+  --cream: #f1e7d0;
+  --cream-dim: #b9b09c;
+  --fire: #f26a1b;
+  --fire-hot: #ff8a3d;
+  --wave: #1f86c8;
+  --wave-deep: #124a7a;
+  --teal: #2bb5a8;
+  --display: "Bowlby One", "Arial Black", Impact, sans-serif;
+  --body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 0.98; margin: 0; text-transform: uppercase; text-wrap: balance; }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.fire { color: var(--fire); }
+.wave { color: var(--wave); }
+.teal { color: var(--teal); }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-block;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--cream);
+  border: 0;
+  border-radius: 999px;
+  padding: 16px 30px;
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--fire);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s;
+}
+.btn:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 8px 0 var(--fire); }
+.btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--fire); }
+.btn.hot { background: var(--fire); color: var(--ink); box-shadow: 0 6px 0 var(--wave); }
+.btn.hot:hover { background: var(--fire-hot); box-shadow: 0 8px 0 var(--wave); }
+.btn.hot:active { box-shadow: 0 1px 0 var(--wave); }
+.btn.ghost { background: transparent; color: var(--cream); box-shadow: inset 0 0 0 2px var(--cream-dim); }
+.btn.ghost:hover { box-shadow: inset 0 0 0 2px var(--cream); transform: none; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+/* ---------- nav ---------- */
+nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 20px;
+  background: linear-gradient(var(--ink), transparent);
+}
+.logo { font-family: var(--display); text-decoration: none; font-size: 1.15rem; letter-spacing: 0.02em; }
+nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; }
+nav ul a { text-decoration: none; }
+nav ul a:hover { color: var(--fire); }
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 110px 0 190px;
+  isolation: isolate;
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background:
+    radial-gradient(60% 50% at 15% 20%, rgba(242,106,27,0.28), transparent 70%),
+    radial-gradient(55% 45% at 90% 35%, rgba(31,134,200,0.3), transparent 70%);
+}
+.kicker { font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; font-size: 0.85rem; color: var(--teal); margin: 0 0 18px; }
+.hero h1 { font-size: clamp(3.2rem, 13vw, 8.5rem); letter-spacing: -0.01em; line-height: 1.1; }
+.hero h1 span { display: block; }
+.hero h1 .tilt { transform: rotate(-2deg); transform-origin: left; margin-top: 0.16em; }
+.pep-box { margin: 34px 0 30px; min-height: 4.6em; max-width: 780px; }
+#pep { font-size: clamp(1.25rem, 3.2vw, 1.9rem); font-weight: 700; margin: 0; line-height: 1.25; }
+#pep.pop { animation: pop 0.35s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(0.92) rotate(-1deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.cta { display: flex; flex-wrap: wrap; gap: 18px; }
+.waves { position: absolute; left: 0; right: 0; bottom: -1px; z-index: -1; height: 190px; overflow: hidden; }
+.waves svg { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; }
+.waves .w1 { animation: drift 16s linear infinite; }
+.waves .w2 { animation: drift 11s linear infinite reverse; }
+.waves .w3 { animation: drift 7s linear infinite; }
+@keyframes drift { to { transform: translateX(-50%); } }
+
+/* ---------- marquee ---------- */
+.marquee { background: var(--fire); color: var(--ink); overflow: hidden; padding: 14px 0; transform: rotate(-1.2deg) scale(1.03); }
+.marquee div { display: flex; width: max-content; animation: drift 22s linear infinite; font-family: var(--display); font-size: clamp(1.3rem, 3.5vw, 2.2rem); text-transform: uppercase; white-space: nowrap; }
+.marquee span { padding: 0 22px; }
+
+/* ---------- sections ---------- */
+section { padding: 110px 0; }
+.sec-head { margin-bottom: 44px; }
+.sec-head h2 { font-size: clamp(2.3rem, 7vw, 5rem); }
+.sec-head p { max-width: 620px; color: var(--cream-dim); margin: 16px 0 0; }
+
+/* ---------- kör-maskinen ---------- */
+#kor { background: var(--ink-2); }
+.machine { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: start; }
+.panel { background: var(--ink-3); border-radius: 22px; padding: 28px; }
+.panel h3 { font-size: 1.35rem; margin-bottom: 16px; }
+label { display: block; font-weight: 700; margin-bottom: 10px; }
+input[type=text] {
+  width: 100%; font: inherit; font-size: 1.1rem; font-weight: 500;
+  color: var(--cream); background: var(--ink);
+  border: 2px solid #3a3a40; border-radius: 14px; padding: 16px 18px;
+}
+input[type=text]:focus { border-color: var(--fire); outline: none; }
+input[type=text]::placeholder { color: #6f6a5f; }
+.mins { display: flex; gap: 10px; margin: 18px 0 22px; flex-wrap: wrap; }
+.mins button {
+  font: inherit; font-weight: 700; color: var(--cream); background: transparent;
+  border: 2px solid #3a3a40; border-radius: 999px; padding: 9px 18px; cursor: pointer;
+}
+.mins button[aria-pressed=true] { background: var(--wave); border-color: var(--wave); color: #fff; }
+.clock { font-family: var(--display); font-size: clamp(4rem, 14vw, 7.5rem); line-height: 1; font-variant-numeric: tabular-nums; margin: 6px 0 10px; }
+.bar { height: 14px; border-radius: 999px; background: var(--ink); overflow: hidden; margin-bottom: 20px; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--wave), var(--teal), var(--fire)); border-radius: 999px; transition: width 0.4s linear; }
+#doing { font-weight: 700; color: var(--fire); min-height: 1.6em; margin: 0 0 14px; overflow-wrap: anywhere; }
+.run-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+[hidden] { display: none !important; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+.stat { background: var(--ink); border-radius: 16px; padding: 16px; }
+.stat b { display: block; font-family: var(--display); font-size: 2.6rem; line-height: 1; font-weight: 400; }
+.stat span { font-size: 0.85rem; color: var(--cream-dim); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+#done-list { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; }
+#done-list li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid #2c2c31; overflow-wrap: anywhere; }
+#done-list li::before { content: "✓"; color: var(--teal); font-weight: 700; }
+#done-list small { margin-left: auto; color: var(--cream-dim); white-space: nowrap; }
+.empty { color: var(--cream-dim); }
+#done-list li.empty::before { content: none; }
+.linkish { background: none; border: 0; color: var(--cream-dim); font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; padding: 0; margin-top: 14px; }
+
+/* ---------- manifest ---------- */
+.manifest { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.card { border-radius: 22px; padding: 26px 22px 30px; min-height: 250px; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s; }
+.card:hover { transform: translateY(-6px) rotate(-1deg); }
+.card:nth-child(1) { background: var(--fire); color: var(--ink); }
+.card:nth-child(2) { background: var(--wave); color: #fff; }
+.card:nth-child(3) { background: var(--cream); color: var(--ink); }
+.card:nth-child(4) { background: var(--teal); color: var(--ink); }
+.card .n { font-family: var(--display); font-size: 1rem; opacity: 0.7; }
+.card h3 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); margin: 30px 0 12px; }
+.card p { margin: 0; font-weight: 500; font-size: 1rem; line-height: 1.4; }
+
+.quote { text-align: center; padding: 120px 0; background: radial-gradient(50% 70% at 50% 50%, rgba(31,134,200,0.22), transparent 75%); }
+.quote h2 { font-size: clamp(2.4rem, 8.5vw, 6.5rem); }
+.quote p { color: var(--cream-dim); margin-top: 22px; }
+
+/* ---------- drop ---------- */
+#drop { background: var(--ink-2); }
+.shop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.prod { background: #0a0a0a; border-radius: 22px; padding: 16px 16px 22px; text-align: center; }
+.prod img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 14px; display: block; transition: transform 0.25s; }
+.prod:hover img { transform: scale(1.06) rotate(-2deg); }
+.prod h3 { font-size: 1.05rem; margin: 14px 0 6px; line-height: 1.15; }
+.prod .price { font-weight: 700; color: var(--fire); }
+.prod .tag { display: inline-block; margin-top: 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border: 1.5px solid var(--fire); color: var(--fire); padding: 2px 8px; border-radius: 6px; }
+.shop-cta { text-align: center; margin-top: 44px; }
+
+footer { padding: 46px 0 60px; text-align: center; color: var(--cream-dim); font-size: 0.95rem; }
+footer a { color: var(--wave); font-weight: 700; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+#choc { background: none; border: 0; font-size: 1.4rem; cursor: pointer; margin-top: 14px; filter: grayscale(0.4); }
+#choc:hover { filter: none; transform: rotate(12deg); }
+
+/* ---------- fx ---------- */
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, calc(100% + 60px)); z-index: 60;
+  background: var(--cream); color: var(--ink); font-family: var(--display); text-transform: uppercase;
+  padding: 16px 26px; border-radius: 999px; box-shadow: 0 6px 0 var(--fire);
+  transition: transform 0.35s cubic-bezier(.2,1.5,.4,1); max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.show { transform: translate(-50%, 0); }
+body.kakalaka { animation: shake 0.5s 3; }
+@keyframes shake { 25% { transform: translate(-6px, 3px) rotate(-0.6deg); } 75% { transform: translate(6px, -3px) rotate(0.6deg); } }
+
+@media (max-width: 900px) {
+  .machine { grid-template-columns: 1fr; }
+  .manifest, .shop { grid-template-columns: 1fr 1fr; }
+  section { padding: 80px 0; }
+}
+@media (max-width: 520px) {
+  nav ul { gap: 14px; font-size: 0.78rem; }
+  .manifest { grid-template-columns: 1fr; }
+  .card { min-height: 0; }
+  .card h3 { margin-top: 14px; }
+  .btn { padding: 14px 22px; font-size: 0.95rem; }
+  .panel { padding: 22px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
 </head>
 <body>
-    <header>
-        <h1>ADHD IS NOT A LIMIT – IT'S A FREQUENCY</h1>
-        <div class="buttons">
-            <a href="#">SHOP NOW</a>
-            <a href="#">COLLECTOR BOX INFO</a>
+
+<nav>
+  <a class="logo" href="#top"><span class="fire">North</span><span class="wave">Waves</span></a>
+  <ul>
+    <li><a href="#kor">Kör</a></li>
+    <li><a href="#manifest">Manifest</a></li>
+    <li><a href="#drop">Drop</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="kicker">NorthWaves · ADHD is not a limit – it's a frequency</p>
+    <h1>
+      <span>Nu jävlar.</span>
+      <span class="fire tilt">Nu kör vi.</span>
+    </h1>
+    <div class="pep-box" aria-live="polite">
+      <p id="pep">Ingen kommer och gör det åt dig. Bra. Då blir det gjort på ditt sätt.</p>
+    </div>
+    <div class="cta">
+      <button class="btn hot" id="pep-btn" type="button">Ge mig en spark</button>
+      <a class="btn" href="#kor">Gör en grej nu</a>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true">
+    <svg class="w1" viewBox="0 0 2400 190" preserveAspectRatio="none"><path fill="#124a7a" d="M0 90 Q150 20 300 90 T600 90 T900 90 T1200 90 T1500 90 T1800 90 T2100 90 T2400 90 V190 H0Z"/></svg>
+    <svg class="w2" viewBox="0 0 2400 190" preserveAspectRatio="none"><path fill="#1f86c8" d="M0 120 Q100 70 200 120 T400 120 T600 120 T800 120 T1000 120 T1200 120 T1400 120 T1600 120 T1800 120 T2000 120 T2200 120 T2400 120 V190 H0Z"/></svg>
+    <svg class="w3" viewBox="0 0 2400 190" preserveAspectRatio="none"><path fill="#f26a1b" d="M0 160 Q75 130 150 160 T300 160 T450 160 T600 160 T750 160 T900 160 T1050 160 T1200 160 T1350 160 T1500 160 T1650 160 T1800 160 T1950 160 T2100 160 T2250 160 T2400 160 V190 H0Z"/></svg>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div>
+    <span>Motivera</span><span>✦</span><span>Agera</span><span>✦</span><span>Dedikera</span><span>✦</span><span>Addera</span><span>✦</span><span>Bara gör grejer</span><span>✦</span>
+    <span>Motivera</span><span>✦</span><span>Agera</span><span>✦</span><span>Dedikera</span><span>✦</span><span>Addera</span><span>✦</span><span>Bara gör grejer</span><span>✦</span>
+    <span>Motivera</span><span>✦</span><span>Agera</span><span>✦</span><span>Dedikera</span><span>✦</span><span>Addera</span><span>✦</span><span>Bara gör grejer</span><span>✦</span>
+    <span>Motivera</span><span>✦</span><span>Agera</span><span>✦</span><span>Dedikera</span><span>✦</span><span>Addera</span><span>✦</span><span>Bara gör grejer</span><span>✦</span>
+  </div>
+</div>
+
+<section id="kor">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Kör-<span class="wave">maskinen</span></h2>
+      <p>En grej. Några minuter. Inget mer. Skriv vad du ska göra, tryck på knappen och börja innan hjärnan hinner protestera.</p>
+    </div>
+    <div class="machine">
+      <div class="panel">
+        <div id="setup">
+          <label for="task">Vad ska du göra?</label>
+          <input type="text" id="task" maxlength="80" placeholder="t.ex. skicka det där mejlet" autocomplete="off">
+          <div class="mins" role="group" aria-label="Hur länge">
+            <button type="button" data-m="2" aria-pressed="false">2 min</button>
+            <button type="button" data-m="5" aria-pressed="true">5 min</button>
+            <button type="button" data-m="15" aria-pressed="false">15 min</button>
+            <button type="button" data-m="25" aria-pressed="false">25 min</button>
+          </div>
+          <button class="btn hot" id="go" type="button">Kör!</button>
         </div>
-    </header>
-    <section>
-        <h2>Follow the chaos & create with us</h2>
-        <p>🔥 ADHD x NW Hoodie | 🌊 Ride the Chaos T-shirt | 🎒 Wave Drop Tote | 🧵 Collector Patch Kit</p>
-    </section>
-    <footer>
-        &copy; 2025 NorthWaves | Instagram: <a href="https://instagram.com/NorthWaves_art" target="_blank">@NorthWaves_art</a>
-    </footer>
+        <div id="running" hidden>
+          <p id="doing"></p>
+          <div class="clock" id="clock" role="timer">05:00</div>
+          <div class="bar"><i id="bar"></i></div>
+          <div class="run-btns">
+            <button class="btn" id="finish" type="button">Klar! Bocka av</button>
+            <button class="btn ghost" id="cancel" type="button">Avbryt</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Gjorda grejer</h3>
+        <div class="stats">
+          <div class="stat"><b id="s-total">0</b><span>Totalt</span></div>
+          <div class="stat"><b id="s-streak">0</b><span>Dagar i rad</span></div>
+        </div>
+        <ul id="done-list"></ul>
+        <button class="linkish" id="reset" type="button" hidden>Nollställ listan</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="manifest">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Fyra ord. <span class="fire">Ett manifest.</span></h2>
+      <p>Ingen morgonrutin på tolv steg. Bara det här.</p>
+    </div>
+    <div class="manifest">
+      <article class="card"><span class="n">01</span><div><h3>Motivera</h3><p>Vänta inte på lusten. Den kommer när du redan har börjat.</p></div></article>
+      <article class="card"><span class="n">02</span><div><h3>Agera</h3><p>Minsta möjliga steg räknas. Öppna filen. Ta på dig skorna. Ring.</p></div></article>
+      <article class="card"><span class="n">03</span><div><h3>Dedikera</h3><p>Kom tillbaka i morgon också. Det är hela hemligheten.</p></div></article>
+      <article class="card"><span class="n">04</span><div><h3>Addera</h3><p>En grej till. Sen en till. Små saker blir stora när du staplar dem.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<div class="quote">
+  <div class="wrap">
+    <h2>Upplev livet.<br><span class="wave">Lev livet.</span><br><span class="fire">Kan grejer.</span></h2>
+    <p>De som ger upp får aldrig veta hur nära de var.</p>
+  </div>
+</div>
+
+<section id="drop">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Bär <span class="fire">kaoset</span></h2>
+      <p>ADHD x NorthWaves. Plagg för folk som kör på en annan frekvens.</p>
+    </div>
+    <div class="shop">
+      <article class="prod"><img src="assets/hoodie.jpg" alt="Svart hoodie med eldtryck på bröstet och NORTH WAVES längs ärmarna" loading="lazy"><h3>ADHD x NW Hoodie</h3><div class="price">699 SEK</div></article>
+      <article class="prod"><img src="assets/tee.jpg" alt="Svart t-shirt med surfande figur och texten ADHD" loading="lazy"><h3>Ride the Chaos T-shirt</h3><div class="price">399 SEK</div></article>
+      <article class="prod"><img src="assets/tote.jpg" alt="Naturfärgad tygpåse med surfande figur och texten ADHD" loading="lazy"><h3>Wave Drop Tote</h3><div class="price">249 SEK</div></article>
+      <article class="prod"><img src="assets/box.jpg" alt="Svart samlarbox med fågelmotiv och ett ark med tygmärken och klistermärken" loading="lazy"><h3>Patch &amp; Sticker Kit</h3><div class="price">399 SEK</div><span class="tag">Limited #001–100</span></article>
+    </div>
+    <div class="shop-cta">
+      <a class="btn" href="https://instagram.com/NorthWaves_art" target="_blank" rel="noopener">Följ droppet på Instagram</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    &copy; <span id="yr">2026</span> NorthWaves · Instagram: <a href="https://instagram.com/NorthWaves_art" target="_blank" rel="noopener">@NorthWaves_art</a><br>
+    <button id="choc" type="button" aria-label="Kakalaka chocolate" title="Tryck inte här">🍫</button>
+  </div>
+</footer>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('yr').textContent = new Date().getFullYear();
+
+  /* ---------- sparkar ---------- */
+  var peps = [
+    'Du behöver inte känna för det. Du behöver bara börja.',
+    'Fem minuter. Det är allt jag ber om. Kör.',
+    'Tänk mindre. Gör mer. Justera sen.',
+    'Halvbra och klart slår perfekt och aldrig påbörjat.',
+    'Ingen kommer ihåg att du tvekade. De kommer ihåg att du gjorde det.',
+    'Ditt framtida jag står och hejar. Gör hen inte besviken.',
+    'Kaos är bara energi utan riktning. Ge den en.',
+    'Sluta planera planeringen. Första steget tar trettio sekunder.',
+    'Det blir inte lättare i morgon. Men det blir gjort i dag.',
+    'Motivera. Agera. Dedikera. Addera. I den ordningen.',
+    'Ge upp kan du göra en annan dag. I dag kör vi.',
+    'Du har klarat hundra procent av dina sämsta dagar hittills.',
+    'Gör det dåligt först. Sen gör du det bra.',
+    'Vågen väntar inte. Paddla.',
+    'En grej. Bara en. Sen får du vila.',
+    'ADHD is not a limit. It\'s a frequency. Skruva upp.'
+  ];
+  var lastPep = -1;
+  function spark() {
+    var i;
+    do { i = Math.floor(Math.random() * peps.length); } while (i === lastPep);
+    lastPep = i;
+    var el = $('pep');
+    el.textContent = peps[i];
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }
+  $('pep-btn').addEventListener('click', spark);
+
+  /* ---------- lagring ---------- */
+  var KEY = 'nw-gjort';
+  var done = [];
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  function dayKey(t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function streak() {
+    var days = {};
+    done.forEach(function (d) { days[dayKey(d.t)] = 1; });
+    var n = 0, t = Date.now();
+    if (!days[dayKey(t)]) t -= 864e5; // i dag får vara ogjord än så länge
+    while (days[dayKey(t)]) { n++; t -= 864e5; }
+    return n;
+  }
+  function render() {
+    $('s-total').textContent = done.length;
+    $('s-streak').textContent = streak();
+    var ul = $('done-list');
+    ul.textContent = '';
+    if (!done.length) {
+      var e = document.createElement('li');
+      e.className = 'empty';
+      e.textContent = 'Tomt än så länge. Första bocken är den svåraste.';
+      ul.appendChild(e);
+    }
+    done.slice().reverse().slice(0, 30).forEach(function (d) {
+      var li = document.createElement('li');
+      var s = document.createElement('span'); s.textContent = d.n;
+      var sm = document.createElement('small');
+      sm.textContent = new Date(d.t).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
+      li.appendChild(s); li.appendChild(sm); ul.appendChild(li);
+    });
+    $('reset').hidden = !done.length;
+  }
+  $('reset').addEventListener('click', function () {
+    if (confirm('Nollställa alla gjorda grejer?')) { done = []; save(); render(); }
+  });
+
+  /* ---------- timer ---------- */
+  var mins = 5, endAt = 0, total = 0, tick = null, current = '';
+  var minBtns = document.querySelectorAll('.mins button');
+  minBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      mins = +b.dataset.m;
+      minBtns.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    });
+  });
+  function fmt(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function update() {
+    var left = endAt - Date.now();
+    $('clock').textContent = fmt(left);
+    $('bar').style.width = Math.min(100, (1 - left / total) * 100) + '%';
+    document.title = left > 0 ? fmt(left) + ' – kör!' : 'Tiden är ute – bocka av!';
+    if (left <= 0) {
+      clearInterval(tick); tick = null;
+      toast('Tiden är ute. Bocka av eller kör en runda till!');
+      beep();
+    }
+  }
+  function start() {
+    current = $('task').value.trim();
+    if (!current) { $('task').focus(); toast('Skriv en grej först. Vilken som helst.'); return; }
+    total = mins * 60000; endAt = Date.now() + total;
+    $('doing').textContent = '→ ' + current;
+    $('setup').hidden = true; $('running').hidden = false;
+    update(); tick = setInterval(update, 250);
+  }
+  function stop() {
+    clearInterval(tick); tick = null;
+    $('running').hidden = true; $('setup').hidden = false;
+    $('bar').style.width = '0';
+    document.title = 'NorthWaves – Nu kör vi';
+  }
+  $('go').addEventListener('click', start);
+  $('task').addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
+  $('cancel').addEventListener('click', function () { stop(); toast('Okej. Men välj en mindre grej och kör igen.'); });
+  $('finish').addEventListener('click', function () {
+    done.push({ n: current, t: Date.now() }); save(); render();
+    stop(); $('task').value = '';
+    confetti(); spark();
+    toast(['Bockad! En till?', 'Där satt den!', 'Gjort är gjort. Addera.', 'Så jävla bra.'][done.length % 4]);
+  });
+
+  /* ---------- toast, pip, konfetti ---------- */
+  var toastT;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+  function beep() {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext, ac = new C();
+      [660, 880, 1100].forEach(function (f, i) {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = f; o.type = 'triangle';
+        g.gain.setValueAtTime(0.15, ac.currentTime + i * 0.16);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + i * 0.16 + 0.3);
+        o.connect(g); g.connect(ac.destination);
+        o.start(ac.currentTime + i * 0.16); o.stop(ac.currentTime + i * 0.16 + 0.32);
+      });
+    } catch (e) {}
+  }
+  var cv = $('fx'), cx = cv.getContext('2d'), bits = [], raf = 0;
+  function confetti(emoji) {
+    if (reduced) return;
+    cv.width = innerWidth; cv.height = innerHeight;
+    var cols = ['#f26a1b', '#1f86c8', '#2bb5a8', '#f1e7d0', '#ff8a3d'];
+    for (var i = 0; i < 140; i++) {
+      bits.push({
+        x: innerWidth / 2 + (Math.random() - 0.5) * 200, y: innerHeight * 0.6,
+        vx: (Math.random() - 0.5) * 22, vy: -Math.random() * 20 - 6,
+        s: Math.random() * 9 + 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+        c: cols[i % cols.length], e: emoji
+      });
+    }
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  function frame() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    bits = bits.filter(function (b) { return b.y < cv.height + 40; });
+    bits.forEach(function (b) {
+      b.vy += 0.5; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r);
+      if (b.e) { cx.font = (b.s * 2.4) + 'px serif'; cx.fillText(b.e, 0, 0); }
+      else { cx.fillStyle = b.c; cx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); }
+      cx.restore();
+    });
+    raf = bits.length ? requestAnimationFrame(frame) : 0;
+  }
+
+  /* ---------- kakalaka ---------- */
+  function kakalaka() {
+    confetti('🍫');
+    document.body.classList.remove('kakalaka'); void document.body.offsetWidth;
+    document.body.classList.add('kakalaka');
+    toast('Kakalaka chocolate bokoloko!');
+  }
+  $('choc').addEventListener('click', kakalaka);
+  var typed = '';
+  addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT' || e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-8);
+    if (typed === 'kakalaka') kakalaka();
+  });
+
+  render();
+})();
+</script>
 </body>
 </html>
