@@ -6,6 +6,11 @@
 <title>NorthWaves – Nu kör vi</title>
 <meta name="description" content="NorthWaves motivationssajt. Sluta fundera. Välj en grej, kör fem minuter, bocka av. ADHD is not a limit – it's a frequency.">
 <meta name="theme-color" content="#0b0b0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NorthWaves – Nu kör vi">
+<meta property="og:description" content="Sluta fundera. Välj en grej, kör fem minuter, bocka av.">
+<meta property="og:locale" content="sv_SE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0c'/%3E%3Cpath d='M4 30q9-14 18 0t18 0 18 0v12H4z' fill='%231f86c8'/%3E%3Cpath d='M4 44q7-9 14 0t14 0 14 0 14 0v16H4z' fill='%23f26a1b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -156,6 +161,10 @@ input[type=text]::placeholder { color: #6f6a5f; }
 #done-list small { margin-left: auto; color: var(--cream-dim); white-space: nowrap; }
 .empty { color: var(--cream-dim); }
 #done-list li.empty::before { content: none; }
+.daily { display: flex; align-items: center; gap: 18px 24px; flex-wrap: wrap; background: var(--wave-deep); border-radius: 22px; padding: 22px 26px; margin-bottom: 28px; }
+.daily div { flex: 1 1 280px; }
+.daily small { display: block; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.78rem; color: #9fd0f0; }
+.daily strong { font-family: var(--display); font-weight: 400; font-size: clamp(1.3rem, 3vw, 1.9rem); line-height: 1.1; text-transform: uppercase; }
 .linkish { background: none; border: 0; color: var(--cream-dim); font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; padding: 0; margin-top: 14px; }
 
 /* ---------- manifest ---------- */
@@ -246,6 +255,7 @@ body.kakalaka { animation: shake 0.5s 3; }
     <div class="cta">
       <button class="btn hot" id="pep-btn" type="button">Ge mig en spark</button>
       <a class="btn" href="#kor">Gör en grej nu</a>
+      <button class="btn ghost" id="share" type="button">Dela sparken</button>
     </div>
   </div>
   <div class="waves" aria-hidden="true">
@@ -269,6 +279,10 @@ body.kakalaka { animation: shake 0.5s 3; }
     <div class="sec-head">
       <h2>Kör-<span class="wave">maskinen</span></h2>
       <p>En grej. Några minuter. Inget mer. Skriv vad du ska göra, tryck på knappen och börja innan hjärnan hinner protestera.</p>
+    </div>
+    <div class="daily">
+      <div><small>Dagens uppdrag</small><strong id="daily-text"></strong></div>
+      <button class="btn" id="daily-btn" type="button">Ta den</button>
     </div>
     <div class="machine">
       <div class="panel">
@@ -391,6 +405,34 @@ body.kakalaka { animation: shake 0.5s 3; }
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   }
   $('pep-btn').addEventListener('click', spark);
+  $('share').addEventListener('click', function () {
+    var text = $('pep').textContent + ' – NorthWaves';
+    var url = /^https?:/.test(location.href) ? location.href.split('#')[0] : undefined;
+    if (navigator.share) {
+      navigator.share({ text: text, url: url }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url ? text + ' ' + url : text).then(
+        function () { toast('Kopierad. Skicka den till nån som behöver den.'); },
+        function () { toast('Gick inte att kopiera. Markera texten själv.'); });
+    } else { toast('Gick inte att dela här. Markera texten själv.'); }
+  });
+
+  /* ---------- dagens uppdrag ---------- */
+  var dailies = [
+    'Skicka mejlet du skjutit på', 'Diska i fem minuter', 'Gå ut och gå runt kvarteret',
+    'Ring samtalet du undviker', 'Rensa en enda yta', 'Skriv tre rader på din idé',
+    'Betala den där räkningen', 'Tio armhävningar. Nu.', 'Svara på ett sms du glömt',
+    'Släng fem saker du inte behöver', 'Boka tiden du borde boka', 'Skissa i fem minuter',
+    'Drick ett glas vatten och sträck på dig', 'Lägg undan telefonen i femton minuter'
+  ];
+  var now = new Date();
+  var dayNo = Math.floor((now - now.getTimezoneOffset() * 60000) / 864e5);
+  var daily = dailies[dayNo % dailies.length];
+  $('daily-text').textContent = daily;
+  $('daily-btn').addEventListener('click', function () {
+    if (tick || !$('running').hidden) { toast('Kör klart det du håller på med först.'); return; }
+    $('task').value = daily; start();
+  });
 
   /* ---------- lagring ---------- */
   var KEY = 'nw-gjort';
@@ -431,7 +473,7 @@ body.kakalaka { animation: shake 0.5s 3; }
   });
 
   /* ---------- timer ---------- */
-  var mins = 5, endAt = 0, total = 0, tick = null, current = '';
+  var mins = 5, endAt = 0, total = 0, tick = null, current = '', RUN = 'nw-kor';
   var minBtns = document.querySelectorAll('.mins button');
   minBtns.forEach(function (b) {
     b.addEventListener('click', function () {
@@ -458,12 +500,17 @@ body.kakalaka { animation: shake 0.5s 3; }
     current = $('task').value.trim();
     if (!current) { $('task').focus(); toast('Skriv en grej först. Vilken som helst.'); return; }
     total = mins * 60000; endAt = Date.now() + total;
+    try { localStorage.setItem(RUN, JSON.stringify({ n: current, e: endAt, d: total })); } catch (e) {}
+    show();
+  }
+  function show() {
     $('doing').textContent = '→ ' + current;
     $('setup').hidden = true; $('running').hidden = false;
-    update(); tick = setInterval(update, 250);
+    update(); if (endAt > Date.now()) tick = setInterval(update, 250);
   }
   function stop() {
     clearInterval(tick); tick = null;
+    try { localStorage.removeItem(RUN); } catch (e) {}
     $('running').hidden = true; $('setup').hidden = false;
     $('bar').style.width = '0';
     document.title = 'NorthWaves – Nu kör vi';
@@ -541,6 +588,10 @@ body.kakalaka { animation: shake 0.5s 3; }
   });
 
   render();
+  try {
+    var r = JSON.parse(localStorage.getItem(RUN));
+    if (r && r.n && r.e && r.d) { current = r.n; endAt = r.e; total = r.d; show(); }
+  } catch (e) {}
 })();
 </script>
 </body>
