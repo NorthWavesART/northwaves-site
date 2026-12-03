@@ -1,0 +1,328 @@
+<title>Karlatornet Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game, calm Nordic glass-and-river mood
+   IDEA the owners' control room: a building-management console over the live tower
+   PICTURE the tower itself in 3D at 1:1 scale, Göta älv and Lindholmen around it
+   COLOUR night-river navy ground, glass ice-blue, warm window amber accent
+   TYPE Hanken Grotesk 800 display + Hanken Grotesk text
+   LAYOUT full-screen 3D; HUD top-left, mode bar top-right, floor console right (bottom sheet on phone) */
+:root{color-scheme:dark;--bg:#0b1622;--panel:rgba(10,20,32,.86);--line:rgba(160,200,230,.18);--ink:#eef5fb;--mute:#9db3c6;--glass:#9fd0ee;--amber:#ffc35a;--green:#59d98e;--red:#ff7a6b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;backdrop-filter:blur(8px);width:min(300px,calc(100vw - 24px))}
+.hud h1{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.05}
+.own{color:var(--amber);font-weight:700;font-size:14px;margin-top:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px}
+.stats div{font-size:13px;color:var(--mute)}
+.stats b{display:block;color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.speed{display:flex;gap:6px;margin-top:10px}
+button{font:inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.14)}
+button.on{background:var(--glass);color:#06121c;border-color:var(--glass);font-weight:700}
+button:disabled{opacity:.4;cursor:not-allowed}
+.modes{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:6px;background:var(--panel);padding:6px;border-radius:12px;border:1px solid var(--line)}
+.side{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(72px + env(safe-area-inset-top,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:320px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;backdrop-filter:blur(8px)}
+.sel{padding:14px;border-bottom:1px solid var(--line)}
+.sel h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sel .meta{color:var(--mute);font-size:13px}
+.builds{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.builds button{text-align:left;padding:7px 9px;font-size:13px;line-height:1.25}
+.builds button small{display:block;color:var(--mute)}
+.builds button.on small{color:#0b2333}
+.row2{display:flex;gap:6px;margin-top:8px}
+.row2 button{flex:1}
+.list{overflow-y:auto;flex:1;padding:6px}
+.fl{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:13px}
+.fl:hover{background:rgba(255,255,255,.06)}
+.fl.cur{background:rgba(159,208,238,.18)}
+.fl i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+.fl span:last-child{color:var(--mute);font-variant-numeric:tabular-nums}
+.alt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pad{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,52px);gap:6px}
+.pad button{min-height:52px;padding:0;font-size:20px}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--amber);color:#1a1000;font-weight:700;padding:10px 16px;border-radius:10px;transition:opacity .4s;pointer-events:none;max-width:90vw;text-align:center}
+.start{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,14,22,.72);padding:16px}
+.card{background:#0f1e2d;border:1px solid var(--line);border-radius:16px;padding:24px;width:min(420px,100%)}
+.card h2{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0 0 8px}
+.card p{color:var(--mute);margin:0 0 16px}
+.card label{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.card input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#081420;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:4px;-webkit-user-select:text;user-select:text}
+.card button{width:100%;margin-top:16px;background:var(--amber);color:#1a1000;border:0;font-weight:800;font-size:16px;min-height:48px}
+.help{font-size:12px;color:var(--mute);margin-top:8px}
+@media(max-width:760px){
+ .hud{padding:8px 10px;width:auto;right:max(12px,env(safe-area-inset-right,0px));top:calc(60px + env(safe-area-inset-top,0px))}
+ .hud h1{font-size:16px}.stats{grid-template-columns:repeat(4,auto);gap:2px 10px;margin-top:6px}.stats b{font-size:14px}.stats div{font-size:11px}
+ .speed{margin-top:6px}.speed button{min-height:34px;padding:4px 10px}
+ .modes{left:max(12px,env(safe-area-inset-left,0px));justify-content:space-between}.modes button{flex:1;padding:6px}
+ .side{top:auto;left:max(12px,env(safe-area-inset-left,0px));width:auto;height:min(44vh,360px)}
+ .side.min{height:auto}.side.min .list,.side.min .builds,.side.min .row2{display:none}
+ .alt{bottom:auto;top:calc(160px + env(safe-area-inset-top,0px))}
+ .pad{bottom:calc(min(44vh,360px) + 24px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <h1>Karlatornet</h1>
+  <div class="own" id="own">Ägare</div>
+  <div class="stats">
+    <div>Kassa<b id="cash">0</b></div>
+    <div>Intäkt/dygn<b id="inc">0</b></div>
+    <div>Dag<b id="day">1</b></div>
+    <div>Klockan<b id="clock">08:00</b></div>
+  </div>
+  <div class="speed"><button data-s="0">Paus</button><button data-s="1" class="on">1×</button><button data-s="4">4×</button><button data-s="16">16×</button></div>
+</div>
+
+<div class="modes">
+  <button data-m="orbit" class="on">Översikt</button>
+  <button data-m="walk">Gå (1:1)</button>
+  <button data-m="lift">Hiss</button>
+</div>
+
+<div class="side" id="side">
+  <div class="sel">
+    <h2 id="sTitle">Våning 73</h2>
+    <div class="meta" id="sMeta"></div>
+    <div class="builds" id="builds"></div>
+    <div class="row2"><button id="goLift">Åk hit med hissen</button><button id="tog">Lista</button></div>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="alt" id="alt" hidden></div>
+<div class="pad" id="pad" hidden>
+  <span></span><button data-k="f">▲</button><span></span>
+  <button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button>
+</div>
+<div class="toast" id="toast" style="opacity:0"></div>
+
+<div class="start" id="start" hidden>
+  <form class="card" id="startForm">
+    <h2>Ni äger Karlatornet</h2>
+    <p>245 meter, 73 våningar vid Göta älv på Lindholmen. Allt är i skala 1:1. Bygg ut våningarna, hyr ut och bli Göteborgs rikaste par.</p>
+    <label for="n1">Ditt namn</label><input id="n1" maxlength="20" placeholder="Anton" required>
+    <label for="n2">Din frus namn</label><input id="n2" maxlength="20" required>
+    <button type="submit">Ta över nycklarna</button>
+    <div class="help">Översikt: dra för att snurra, scrolla eller nyp för att zooma, klicka på en våning. Gå: WASD eller pilarna, Shift för att springa, dra för att titta.</div>
+  </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const FLOORS=73, FH=3.2, CROWN=245.8-FLOORS*FH, TW=30, TD=26;
+const T={
+  lobby:{n:'Entré & lobby',c:0,r:0,col:'#c9a86a',em:0xffe2a0},
+  empty:{n:'Råyta',c:0,r:0,col:'#4b5b68',em:0x000000},
+  apt:{n:'Lägenheter',c:9,r:.085,col:'#9fd0ee',em:0xffc35a,ok:f=>f>=3},
+  office:{n:'Kontor',c:7,r:.07,col:'#7fb0a8',em:0xe8f6ff,ok:f=>f<=40},
+  hotel:{n:'Hotell',c:12,r:.12,col:'#b7a6e6',em:0xfff0c8,ok:f=>f<=35},
+  gym:{n:'Gym & spa',c:10,r:.09,col:'#6fd3b0',em:0x9ff7d8,ok:f=>f<=60},
+  rest:{n:'Restaurang',c:15,r:.17,col:'#ff9d5c',em:0xff9a50,ok:f=>f<=3||f>=65},
+  bar:{n:'Skybar',c:25,r:.32,col:'#d58cff',em:0xd070ff,ok:f=>f>=68},
+  obs:{n:'Utsiktsdäck',c:30,r:.42,col:'#5fe0ff',em:0x80e0ff,ok:f=>f===FLOORS},
+  home:{n:'Ert hem',c:20,r:0,col:'#ffd66b',em:0xffd060,ok:f=>f>=60},
+};
+const BUILD=['apt','office','hotel','gym','rest','bar','obs','home'];
+const mk=v=>(Math.abs(v)>=1000?(v/1000).toFixed(2)+' Mdr':v.toFixed(1)+' Mkr');
+const $=id=>document.getElementById(id);
+
+// ---------- state ----------
+const fresh=()=>({o1:'',o2:'',cash:60,day:1,hour:8,floors:Array.from({length:FLOORS+1},(_,i)=>({t:i===1?'lobby':'empty',occ:0})),sel:FLOORS,speed:1,done:{}});
+let S=null;
+try{const raw=localStorage.getItem('karlatornet-v1');if(raw)S=JSON.parse(raw)}catch(e){}
+const hd=window.claude&&window.claude.hot&&window.claude.hot.data;
+if(hd&&hd.floors)S=hd;
+if(!S||!S.floors)S=fresh();
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem('karlatornet-v1',JSON.stringify(S))}catch(e){}};
+
+// ---------- three ----------
+const canvas=$('c');
+const R=new THREE.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(55,1,0.1,20000);
+scene.fog=new THREE.Fog(0x9cc4e0,800,5200);
+const hemi=new THREE.HemisphereLight(0xcfe8ff,0x3a4a3a,.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,1);scene.add(sun);
+
+// seeded random
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+
+// ground, river (Göta älv south of Lindholmen)
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshLambertMaterial({color:0x56604f}));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(12000,520),new THREE.MeshPhongMaterial({color:0x2c5a78,shininess:90,specular:0x88aacc}));
+water.rotation.x=-Math.PI/2;water.position.set(0,.15,140+260);scene.add(water);
+const plaza=new THREE.Mesh(new THREE.PlaneGeometry(120,110),new THREE.MeshLambertMaterial({color:0x9a9890}));
+plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.05,10);scene.add(plaza);
+// quay edge
+const quay=new THREE.Mesh(new THREE.BoxGeometry(12000,1.2,3),new THREE.MeshLambertMaterial({color:0x8a8a84}));quay.position.set(0,.4,139);scene.add(quay);
+
+// city blocks
+const cityMat=new THREE.MeshLambertMaterial({color:0xb8b2a6});
+const cityMat2=new THREE.MeshLambertMaterial({color:0x8f8a82});
+const box=new THREE.BoxGeometry(1,1,1);
+for(let i=0;i<420;i++){
+  const x=(rnd()-.5)*3600, z=(rnd()-.5)*3600;
+  if(z>120&&z<680)continue; if(Math.abs(x)<70&&Math.abs(z)<70)continue;
+  const far=Math.hypot(x,z), h=8+rnd()*rnd()*(far<600?55:30);
+  const m=new THREE.Mesh(box,rnd()<.5?cityMat:cityMat2);
+  m.scale.set(20+rnd()*45,h,20+rnd()*45);m.position.set(x,h/2,z);scene.add(m);
+}
+// a bridge for scale to the east (approx. Älvsborgsbron direction, stylised)
+const deck=new THREE.Mesh(new THREE.BoxGeometry(30,3,560),new THREE.MeshLambertMaterial({color:0x6e7378}));deck.position.set(-1300,45,410);scene.add(deck);
+[-1300].forEach(x=>{[200,620].forEach(z=>{const p=new THREE.Mesh(new THREE.BoxGeometry(6,110,6),deck.material);p.position.set(x,55,z);scene.add(p)})});
+
+// human + car for scale
+const person=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,1.35,10),new THREE.MeshLambertMaterial({color:0xd04848}));body.position.y=.68;
+const head=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshLambertMaterial({color:0xf0c8a0}));head.position.y=1.67;
+person.add(body,head);person.position.set(4,0,TD/2+9);scene.add(person);
+const p2=person.clone();p2.children[0].material=new THREE.MeshLambertMaterial({color:0x3b7bd8});p2.position.x=4.7;scene.add(p2);
+const car=new THREE.Mesh(new THREE.BoxGeometry(4.6,1.45,1.85),new THREE.MeshLambertMaterial({color:0x223344}));car.position.set(-12,.73,TD/2+14);scene.add(car);
+
+// ---------- tower ----------
+const tower=new THREE.Group();scene.add(tower);
+const glassMats={};
+Object.keys(T).forEach(k=>{glassMats[k]=new THREE.MeshPhongMaterial({color:new THREE.Color(T[k].col).lerp(new THREE.Color(0x9fb8c8),.55),emissive:T[k].em,emissiveIntensity:0,transparent:true,opacity:.78,shininess:120,specular:0xffffff,side:THREE.DoubleSide,depthWrite:false})});
+const slabMat=new THREE.MeshLambertMaterial({color:0xe8ecee});
+const floorMeshes=[];
+const shiftX=f=>{const seg=Math.floor((f-1)/9);return (seg%2?1.4:-1.4)};
+for(let f=1;f<=FLOORS;f++){
+  const y=(f-1)*FH, sx=shiftX(f);
+  const g=new THREE.Mesh(new THREE.BoxGeometry(TW,FH-.35,TD),glassMats.empty);
+  g.position.set(sx,y+.35+(FH-.35)/2,0);g.userData.floor=f;g.renderOrder=1;
+  const s=new THREE.Mesh(new THREE.BoxGeometry(TW+.6,.35,TD+.6),slabMat);s.position.set(sx,y+.175,0);s.userData.floor=f;
+  tower.add(g,s);floorMeshes.push(g,s);
+}
+// roof + crown
+const roofY=FLOORS*FH;
+const roof=new THREE.Mesh(new THREE.BoxGeometry(TW+.6,.5,TD+.6),slabMat);roof.position.set(shiftX(FLOORS),roofY+.25,0);tower.add(roof);
+const crownMat=new THREE.MeshPhongMaterial({color:0xdfe6ea,emissive:0x5fe0ff,emissiveIntensity:0,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false});
+const crown=new THREE.Mesh(new THREE.BoxGeometry(TW-4,CROWN-.5,TD-4),crownMat);crown.position.set(shiftX(FLOORS),roofY+.5+(CROWN-.5)/2,0);tower.add(crown);
+const tip=new THREE.Mesh(new THREE.BoxGeometry(TW+.6,.4,TD+.6),slabMat);tip.position.set(shiftX(FLOORS),245.6,0);tower.add(tip);
+// core
+const core=new THREE.Mesh(new THREE.BoxGeometry(9,roofY,8),new THREE.MeshLambertMaterial({color:0x7d8790}));core.position.set(0,roofY/2,0);tower.add(core);
+// selection frame
+const selBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(TW+1.2,FH,TD+1.2)),new THREE.LineBasicMaterial({color:0xffc35a}));scene.add(selBox);
+
+// entrance sign with owners
+const signCv=document.createElement('canvas');signCv.width=1024;signCv.height=256;
+const signTex=new THREE.CanvasTexture(signCv);
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(12,3),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,2.2,TD/2+6);scene.add(sign);
+const signPost=new THREE.Mesh(new THREE.BoxGeometry(12.4,.7,.4),slabMat);signPost.position.set(0,.35,TD/2+5.9);scene.add(signPost);
+function drawSign(){const x=signCv.getContext('2d');x.fillStyle='#0b1622';x.fillRect(0,0,1024,256);x.fillStyle='#ffc35a';x.fillRect(0,236,1024,20);
+  x.fillStyle='#eef5fb';x.font='800 92px "Hanken Grotesk",sans-serif';x.textAlign='center';x.fillText('KARLATORNET',512,112);
+  x.fillStyle='#9fd0ee';x.font='600 46px "Hanken Grotesk",sans-serif';x.fillText('Ägare: '+(S.o1||'?')+' & '+(S.o2||'?'),512,190);signTex.needsUpdate=true}
+
+// ---------- UI ----------
+function owners(){$('own').textContent='Ägare: '+S.o1+' & '+S.o2;drawSign()}
+function income(f){const fl=S.floors[f],t=T[fl.t];return t.r*(1+f/FLOORS*.9)*fl.occ}
+function totalInc(){let s=0,n=0;for(let f=1;f<=FLOORS;f++){s+=income(f);if(!['empty','lobby'].includes(S.floors[f].t))n++}return s-n*.015}
+let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,2600)}
+function renderSel(){
+  const f=S.sel,fl=S.floors[f],t=T[fl.t],y=((f-1)*FH).toFixed(1);
+  $('sTitle').textContent='Våning '+f;
+  $('sMeta').textContent=t.n+' · golv på '+y+' m'+(t.r?' · '+Math.round(fl.occ*100)+'% uthyrt · '+mk(income(f))+'/dygn':'');
+  $('builds').innerHTML=fl.t==='lobby'?'<div class="meta" style="grid-column:1/-1">Lobbyn med reception och hissar. Kan inte byggas om.</div>':BUILD.map(k=>{const b=T[k],ok=b.ok(f),on=fl.t===k;
+    return `<button data-b="${k}" class="${on?'on':''}" ${(!ok||on||S.cash<b.c)?'disabled':''}>${b.n}<small>${ok?(b.c+' Mkr'+(b.r?' · '+mk(b.r*(1+f/FLOORS*.9))+'/d':' · bara för er')):'Ej på denna våning'}</small></button>`}).join('')+(fl.t!=='empty'?'<button data-b="empty">Riv ut<small>+50% tillbaka</small></button>':'');
+}
+function renderList(){
+  let h='';for(let f=FLOORS;f>=1;f--){const fl=S.floors[f],t=T[fl.t];h+=`<div class="fl${f===S.sel?' cur':''}" data-f="${f}"><span>${f}</span><span><i style="background:${t.col}"></i>${t.n}</span><span>${t.r?mk(income(f)):''}</span></div>`}
+  $('list').innerHTML=h;
+}
+function renderHud(){$('cash').textContent=mk(S.cash);$('cash').style.color=S.cash<0?'var(--red)':'';const i=totalInc();$('inc').textContent=(i>=0?'+':'')+mk(i);$('day').textContent=S.day;$('clock').textContent=String(Math.floor(S.hour)).padStart(2,'0')+':'+String(Math.floor(S.hour%1*60)).padStart(2,'0')}
+function applyFloors(){for(let f=1;f<=FLOORS;f++)floorMeshes[(f-1)*2].material=glassMats[S.floors[f].t];const sx=shiftX(S.sel);selBox.position.set(sx,(S.sel-1)*FH+FH/2,0)}
+function select(f){S.sel=f;applyFloors();renderSel();renderList();const el=$('list').querySelector('.cur');el&&el.scrollIntoView({block:'nearest'})}
+$('list').addEventListener('click',e=>{const r=e.target.closest('.fl');if(r)select(+r.dataset.f)});
+$('builds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.b,fl=S.floors[S.sel];
+  if(k==='empty'){S.cash+=T[fl.t].c*.5;fl.t='empty';fl.occ=0;toast('Våning '+S.sel+' är rivd till råyta')}
+  else{S.cash-=T[k].c;fl.t=k;fl.occ=T[k].r?.15:1;toast(T[k].n+' byggt på våning '+S.sel+'!');milestones()}
+  applyFloors();renderSel();renderList();renderHud();save()});
+function milestones(){const built=S.floors.filter(f=>f&&!['empty','lobby'].includes(f.t)).length;
+  [[1,'Första våningen klar! Hyresgästerna flyttar in.'],[10,'10 våningar i drift.'],[36,'Halva tornet är byggt!'],[72,'Hela Karlatornet är i drift. Grattis '+S.o1+' & '+S.o2+'!']].forEach(([n,m])=>{if(built>=n&&!S.done[n]){S.done[n]=1;setTimeout(()=>toast(m),900)}});
+  if(S.floors.some(f=>f&&f.t==='home')&&!S.done.home){S.done.home=1;setTimeout(()=>toast('Ni har flyttat in i ert eget hem högst upp i tornet ♥'),900)}}
+document.querySelectorAll('.speed button').forEach(b=>b.onclick=()=>{S.speed=+b.dataset.s;document.querySelectorAll('.speed button').forEach(x=>x.classList.toggle('on',x===b))});
+$('tog').onclick=()=>$('side').classList.toggle('min');
+$('goLift').onclick=()=>{setMode('lift');startLift(S.sel)};
+
+// ---------- camera modes ----------
+let mode='orbit';
+const orb={yaw:.7,pitch:.28,dist:520,ty:110};
+const walk={x:0,z:TD/2+30,yaw:0,pitch:.25};
+const lift={y:1.7,to:1.7,floor:1,yaw:Math.PI,pitch:-.12};
+function setMode(m){mode=m;document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('pad').hidden=m!=='walk';$('alt').hidden=m==='orbit';if(m==='lift'&&lift.y<2)startLift(S.sel)}
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function startLift(f){lift.floor=f;lift.to=(f-1)*FH+.35+1.7;toast('Hissen åker till våning '+f)}
+
+// input
+const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys['pad'+k]=1},off=()=>keys['pad'+k]=0;b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off)});
+const ptrs=new Map();let drag=0,pinch=0;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});drag=0});
+canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;drag+=Math.abs(dx)+Math.abs(dy);
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)zoom(pinch/d);pinch=d;return}
+  if(mode==='orbit'){orb.yaw-=dx*.006;orb.pitch=Math.max(-.05,Math.min(1.45,orb.pitch+dy*.005))}
+  else{const o=mode==='walk'?walk:lift;o.yaw-=dx*.005;o.pitch=Math.max(-1.3,Math.min(1.3,o.pitch-dy*.005))}});
+const up=e=>{ptrs.delete(e.pointerId);pinch=0;if(drag<6&&mode==='orbit'&&e.type==='pointerup')pick(e)};
+canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+function zoom(k){if(mode==='orbit')orb.dist=Math.max(40,Math.min(3000,orb.dist*k));else{cam.fov=Math.max(20,Math.min(80,cam.fov*k));cam.updateProjectionMatrix()}}
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(e.shiftKey)orb.ty=Math.max(5,Math.min(250,orb.ty-e.deltaY*.2));else zoom(Math.exp(e.deltaY*.001))},{passive:false});
+const ray=new THREE.Raycaster();
+function pick(e){const r=canvas.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);const h=ray.intersectObjects(floorMeshes)[0];if(h){select(h.object.userData.floor);orb.ty+=(h.point.y-orb.ty)*.6}}
+
+// ---------- loop ----------
+const sky=new THREE.Color(),dayC=new THREE.Color(0x9cc4e0),nightC=new THREE.Color(0x0e1c30),duskC=new THREE.Color(0xe08a5a);
+let last=performance.now(),uiT=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  // time: 1 game hour per real second at 1x
+  if(S.o1){const prev=S.hour;S.hour+=dt*S.speed;
+    if(S.hour>=24){S.hour-=24;S.day++;const inc=totalInc();S.cash+=inc;
+      for(let f=1;f<=FLOORS;f++){const fl=S.floors[f];if(T[fl.t].r)fl.occ=Math.min(1,fl.occ+.12+rnd()*.1-(rnd()<.06?.25:0));fl.occ=Math.max(0,fl.occ)}
+      if(rnd()<.15){const ev=[['Turisterna strömmar till Göteborg! +2 Mkr',2],['Stormen över Hisingen: reparationer −1,5 Mkr',-1.5],['Fastighetsskatten kom på posten: −1 Mkr',-1],['En filmfirma hyr skybaren för en natt: +3 Mkr',3]][Math.floor(rnd()*4)];S.cash+=ev[1];toast(ev[0])}
+      else toast('Dag '+S.day+': '+(inc>=0?'+':'')+mk(inc)+' i hyresintäkter');
+      renderList();renderSel();save()}}
+  // light
+  const h=S.hour,sunA=(h-6)/12*Math.PI,sunUp=Math.sin(sunA),dayF=Math.max(0,Math.min(1,sunUp*3+.2)),night=1-dayF;
+  sun.position.set(Math.cos(sunA)*800,Math.max(30,sunUp*900),-300);sun.intensity=.15+dayF*.95;hemi.intensity=.32+dayF*.45;cityMat.emissive.setHex(0x3a2a14).multiplyScalar(night*.8);cityMat2.emissive.setHex(0x1c2a3a).multiplyScalar(night*.8);
+  sky.copy(nightC).lerp(dayC,dayF);if(dayF>0&&dayF<.6)sky.lerp(duskC,(1-Math.abs(dayF-.3)/.3)*.35);
+  scene.background=sky;scene.fog.color.copy(sky);
+  for(const k in glassMats)glassMats[k].emissiveIntensity=k==='empty'?0:night*(k==='lobby'?.9:.75)+.04;
+  crownMat.emissiveIntensity=S.floors[FLOORS].t==='obs'||S.floors[FLOORS].t==='bar'?night*.9:night*.25;
+  // camera
+  let alt=0;
+  if(mode==='orbit'){const cy=orb.ty+Math.sin(orb.pitch)*orb.dist,cr=Math.cos(orb.pitch)*orb.dist;cam.position.set(Math.sin(orb.yaw)*cr,Math.max(2,cy),Math.cos(orb.yaw)*cr);cam.lookAt(0,orb.ty,0)}
+  else if(mode==='walk'){const run=keys.shift?7:1.4,fw=(keys.w||keys.arrowup||keys.padf?1:0)-(keys.s||keys.arrowdown||keys.padb?1:0),st=(keys.d||keys.arrowright||keys.padr?1:0)-(keys.a||keys.arrowleft||keys.padl?1:0);
+    if(keys.q||keys.e)walk.yaw+=((keys.q?1:0)-(keys.e?1:0))*dt*1.5;
+    walk.x+=(-Math.sin(walk.yaw)*fw+Math.cos(walk.yaw)*st)*run*dt;walk.z+=(-Math.cos(walk.yaw)*fw-Math.sin(walk.yaw)*st)*run*dt;
+    walk.z=Math.min(walk.z,137);
+    cam.position.set(walk.x,1.7,walk.z);cam.rotation.set(walk.pitch,walk.yaw,0,'YXZ');alt=1.7}
+  else{const d=lift.to-lift.y,v=7*dt;lift.y+=Math.abs(d)<v?d:Math.sign(d)*v;
+    cam.position.set(shiftX(lift.floor)*0,lift.y,TD/2-1.2);cam.rotation.set(lift.pitch,lift.yaw,0,'YXZ');alt=lift.y}
+  if(mode!=='orbit'){const f=Math.max(1,Math.min(FLOORS,Math.floor((alt-.35)/FH)+1));$('alt').textContent=(mode==='lift'&&Math.abs(lift.to-lift.y)>.05?'Hissen 7 m/s · ':'')+'Ögonhöjd '+alt.toFixed(1)+' m'+(mode==='lift'?' · våning '+f:' · gånghastighet '+(keys.shift?'7':'1,4')+' m/s')}
+  uiT+=dt;if(uiT>.25){uiT=0;renderHud()}
+  R.render(scene,cam);requestAnimationFrame(frame);
+}
+function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+$('startForm').addEventListener('submit',e=>{e.preventDefault();S.o1=$('n1').value.trim()||'Du';S.o2=$('n2').value.trim()||'Frun';$('start').hidden=true;owners();save();toast('Välkomna, '+S.o1+' & '+S.o2+'! Klicka på en våning för att bygga.')});
+if(!S.o1){$('start').hidden=false;try{$('n1').focus()}catch(e){}}else owners();
+document.fonts&&document.fonts.ready.then(drawSign);
+document.querySelectorAll('.speed button').forEach(x=>x.classList.toggle('on',+x.dataset.s===S.speed));
+if(innerWidth<760)$('side').classList.add('min');
+applyFloors();renderSel();renderList();renderHud();drawSign();
+requestAnimationFrame(frame);
+}
+</script>
