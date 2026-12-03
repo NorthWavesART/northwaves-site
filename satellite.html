@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>NorthWaves SatCom – Server View</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root {
+            --bg: #0b0b0c;
+            --panel: #151517;
+            --panel-2: #1c1c1f;
+            --line: #2a2a2e;
+            --text: #f1e9da;
+            --muted: #9b958a;
+            --orange: #f07a2a;
+            --blue: #2f8fd8;
+            --teal: #3cc4c0;
+            --green: #5ccf7a;
+            --red: #e5484d;
+            --yellow: #f2c94c;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        a { color: var(--blue); text-decoration: none; }
+        .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+
+        header.top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(90deg, rgba(240,122,42,.12), rgba(47,143,216,.12));
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand h1 { font-size: 1.2em; margin: 0; letter-spacing: .04em; }
+        .brand small { display: block; color: var(--muted); font-size: .75em; letter-spacing: .12em; }
+        .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 12px; border-radius: 999px;
+            background: var(--panel-2); border: 1px solid var(--line);
+            font-size: .8em; font-weight: bold; letter-spacing: .05em;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+        .dot.warn { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+        .dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
+        .back { font-size: .85em; }
+
+        main {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+            padding: 20px 24px 32px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 16px;
+            min-width: 0;
+        }
+        .card h2 {
+            margin: 0 0 12px;
+            font-size: .8em;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .kpis { grid-column: span 12; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+        .kpi .label { font-size: .72em; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+        .kpi .value { font-size: 1.9em; font-weight: bold; margin-top: 6px; }
+        .kpi .sub { font-size: .78em; color: var(--muted); margin-top: 4px; }
+        .kpi .value.orange { color: var(--orange); }
+        .kpi .value.blue { color: var(--blue); }
+        .kpi .value.teal { color: var(--teal); }
+
+        .orbit { grid-column: span 5; }
+        .orbit svg { width: 100%; height: auto; display: block; }
+        .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .75em; color: var(--muted); margin-top: 8px; }
+        .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+
+        .channels { grid-column: span 7; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: .85em; }
+        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+        th { font-size: .72em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: normal; }
+        tr.idle td { color: var(--muted); }
+        .bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+        .bars i { width: 4px; background: var(--line); border-radius: 1px; }
+        .bars i:nth-child(1) { height: 4px; } .bars i:nth-child(2) { height: 7px; }
+        .bars i:nth-child(3) { height: 10px; } .bars i:nth-child(4) { height: 14px; }
+        .bars i.on { background: var(--teal); }
+        .tag { padding: 2px 8px; border-radius: 4px; font-size: .78em; font-weight: bold; }
+        .tag.voice { background: rgba(240,122,42,.18); color: var(--orange); }
+        .tag.sms { background: rgba(47,143,216,.18); color: var(--blue); }
+        .tag.data { background: rgba(60,196,192,.18); color: var(--teal); }
+        .tag.idle { background: var(--panel-2); color: var(--muted); }
+
+        .signal { grid-column: span 7; }
+        .signal canvas { width: 100%; height: 180px; display: block; }
+
+        .resources { grid-column: span 5; }
+        .meter { margin-bottom: 14px; }
+        .meter .row { display: flex; justify-content: space-between; font-size: .82em; margin-bottom: 6px; }
+        .meter .row span:last-child { color: var(--muted); }
+        .track { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+        .fill { height: 100%; border-radius: 4px; background: var(--blue); transition: width .6s ease; }
+        .fill.hot { background: var(--orange); }
+
+        .log { grid-column: span 12; }
+        .log ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; font-size: .8em; }
+        .log li { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+        .log time { color: var(--muted); flex-shrink: 0; }
+        .log .lvl { width: 46px; flex-shrink: 0; font-weight: bold; }
+        .lvl.INFO { color: var(--blue); } .lvl.WARN { color: var(--yellow); } .lvl.OK { color: var(--green); } .lvl.ERR { color: var(--red); }
+
+        footer { text-align: center; padding: 20px; font-size: .85em; color: var(--muted); border-top: 1px solid var(--line); }
+
+        @media (max-width: 1000px) {
+            .kpis { grid-template-columns: repeat(3, 1fr); }
+            .orbit, .channels, .signal, .resources { grid-column: span 12; }
+        }
+        @media (max-width: 560px) {
+            header.top, main { padding-left: 16px; padding-right: 16px; }
+            .kpis { grid-template-columns: repeat(2, 1fr); }
+            .kpi .value { font-size: 1.5em; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .fill { transition: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="top">
+        <div class="brand">
+            <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+                <circle cx="18" cy="18" r="16" fill="none" stroke="#f07a2a" stroke-width="2"/>
+                <path d="M6 22 Q12 14 18 22 T30 22" fill="none" stroke="#2f8fd8" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="26" cy="9" r="3" fill="#f1e9da"/>
+            </svg>
+            <div>
+                <h1>NW-SATCOM // GATEWAY-01</h1>
+                <small>SATELLITE PHONE SERVER · KIRUNA GROUND STATION</small>
+            </div>
+        </div>
+        <div class="status-row">
+            <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">ONLINE</span></span>
+            <span class="pill mono" id="clock">--:--:-- UTC</span>
+            <a class="back" href="index.html">← Tillbaka till shoppen</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="kpis">
+            <div class="card kpi">
+                <div class="label">Upptid</div>
+                <div class="value mono" id="kUptime">—</div>
+                <div class="sub">sedan senaste omstart</div>
+            </div>
+            <div class="card kpi">
+                <div class="label">Aktiva samtal</div>
+                <div class="value orange mono" id="kCalls">—</div>
+                <div class="sub" id="kCallsSub">av 24 kanaler</div>
+            </div>
+            <div class="card kpi">
+                <div class="label">Satelliter i sikte</div>
+                <div class="value blue mono" id="kSats">—</div>
+                <div class="sub">LEO-konstellation</div>
+            </div>
+            <div class="card kpi">
+                <div class="label">Snittsignal</div>
+                <div class="value teal mono" id="kSignal">—</div>
+                <div class="sub">dBm, alla länkar</div>
+            </div>
+            <div class="card kpi">
+                <div class="label">Latens</div>
+                <div class="value mono" id="kLatency">—</div>
+                <div class="sub">ms tur-retur</div>
+            </div>
+        </section>
+
+        <section class="card orbit">
+            <h2>Konstellation <span class="mono" id="orbitInfo"></span></h2>
+            <svg id="orbitSvg" viewBox="0 0 400 400" role="img" aria-label="Satelliter i omloppsbana runt jorden med länkar till markstationen"></svg>
+            <div class="legend">
+                <span style="--c: var(--teal)">Länkad</span>
+                <span style="--c: var(--muted)">I bana</span>
+                <span style="--c: var(--orange)">Markstation</span>
+            </div>
+        </section>
+
+        <section class="card channels">
+            <h2>Kanaler <span class="mono" id="chanInfo"></span></h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Kanal</th><th>Terminal</th><th>Typ</th><th>Satellit</th><th>Signal</th><th>Tid</th></tr>
+                    </thead>
+                    <tbody id="chanBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card signal">
+            <h2>Signalstyrka (dBm) <span class="mono">senaste 60 s</span></h2>
+            <canvas id="signalCanvas"></canvas>
+        </section>
+
+        <section class="card resources">
+            <h2>Serverresurser</h2>
+            <div class="meter"><div class="row"><span>CPU</span><span id="mCpuT">—</span></div><div class="track"><div class="fill" id="mCpu"></div></div></div>
+            <div class="meter"><div class="row"><span>Minne</span><span id="mMemT">—</span></div><div class="track"><div class="fill" id="mMem"></div></div></div>
+            <div class="meter"><div class="row"><span>Bandbredd upplänk</span><span id="mUpT">—</span></div><div class="track"><div class="fill" id="mUp"></div></div></div>
+            <div class="meter"><div class="row"><span>Bandbredd nedlänk</span><span id="mDownT">—</span></div><div class="track"><div class="fill" id="mDown"></div></div></div>
+            <div class="meter"><div class="row"><span>Antenntemperatur</span><span id="mTempT">—</span></div><div class="track"><div class="fill" id="mTemp"></div></div></div>
+        </section>
+
+        <section class="card log">
+            <h2>Händelselogg <span class="mono" id="logCount"></span></h2>
+            <ul id="logList"></ul>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2025 NorthWaves · Simulerad data – vyn visar inga riktiga samtal eller terminaler.
+    </footer>
+
+    <script>
+    (function () {
+        "use strict";
+
+        var CHANNELS = 24;
+        var SAT_COUNT = 12;
+        var startedAt = Date.now() - (3 * 86400 + 7 * 3600 + 42 * 60) * 1000;
+        var pageStart = Date.now();
+        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function rand(min, max) { return min + Math.random() * (max - min); }
+        function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
+        function pad(n) { return String(n).padStart(2, "0"); }
+        function $(id) { return document.getElementById(id); }
+
+        // ---------- Satellites ----------
+        var sats = [];
+        for (var i = 0; i < SAT_COUNT; i++) {
+            sats.push({
+                id: "NW-" + pad(i + 1),
+                ring: i % 3,
+                base: (i / SAT_COUNT) * Math.PI * 2 + (i % 3) * 0.4,
+                speed: 0.035 - (i % 3) * 0.008 // rad/s
+            });
+        }
+        var station = { angle: -Math.PI / 2 - 0.35 }; // on earth surface
+
+        var svg = $("orbitSvg");
+        var NS = "http://www.w3.org/2000/svg";
+        var CX = 200, CY = 200, EARTH_R = 80, RINGS = [125, 150, 175];
+
+        function el(name, attrs, parent) {
+            var e = document.createElementNS(NS, name);
+            for (var k in attrs) e.setAttribute(k, attrs[k]);
+            (parent || svg).appendChild(e);
+            return e;
+        }
+
+        var defs = el("defs", {});
+        var grad = el("radialGradient", { id: "earthG", cx: "40%", cy: "35%", r: "70%" }, defs);
+        el("stop", { offset: "0%", "stop-color": "#2f8fd8" }, grad);
+        el("stop", { offset: "100%", "stop-color": "#0d2a44" }, grad);
+
+        RINGS.forEach(function (r) {
+            el("circle", { cx: CX, cy: CY, r: r, fill: "none", stroke: "#2a2a2e", "stroke-dasharray": "3 5" });
+        });
+        el("circle", { cx: CX, cy: CY, r: EARTH_R, fill: "url(#earthG)" });
+        el("path", { d: "M135 205 Q160 180 185 205 T235 205 T265 200", fill: "none", stroke: "#3cc4c0", "stroke-width": 3, "stroke-linecap": "round", opacity: .7 });
+        el("path", { d: "M150 230 Q175 212 200 230 T250 228", fill: "none", stroke: "#3cc4c0", "stroke-width": 2, "stroke-linecap": "round", opacity: .45 });
+
+        var linkLayer = el("g", {});
+        var satLayer = el("g", {});
+        var stX = CX + Math.cos(station.angle) * EARTH_R;
+        var stY = CY + Math.sin(station.angle) * EARTH_R;
+        el("circle", { cx: stX, cy: stY, r: 6, fill: "#f07a2a", stroke: "#0b0b0c", "stroke-width": 2 });
+
+        sats.forEach(function (s) {
+            s.g = el("g", {}, satLayer);
+            s.dot = el("circle", { r: 5, fill: "#9b958a" }, s.g);
+            s.label = el("text", { "font-size": 9, fill: "#9b958a", "font-family": "monospace", dx: 8, dy: 3 }, s.g);
+            s.label.textContent = s.id;
+            s.line = el("line", { stroke: "#3cc4c0", "stroke-width": 1.2, "stroke-dasharray": "4 3", opacity: 0 }, linkLayer);
+        });
+
+        function updateOrbits() {
+            var linked = 0;
+            sats.forEach(function (s) {
+                var t = (reduceMotion ? 0 : (Date.now() - pageStart) / 1000);
+                s.angle = s.base + s.speed * t;
+                var r = RINGS[s.ring];
+                s.x = CX + Math.cos(s.angle) * r;
+                s.y = CY + Math.sin(s.angle) * r;
+                s.g.setAttribute("transform", "translate(" + s.x.toFixed(1) + "," + s.y.toFixed(1) + ")");
+                // visible if angular distance from station is small enough (above horizon)
+                var d = Math.atan2(Math.sin(s.angle - station.angle), Math.cos(s.angle - station.angle));
+                s.visible = Math.abs(d) < 0.95;
+                if (s.visible) linked++;
+                s.dot.setAttribute("fill", s.visible ? "#3cc4c0" : "#9b958a");
+                s.label.setAttribute("fill", s.visible ? "#f1e9da" : "#6b665e");
+                s.line.setAttribute("x1", stX); s.line.setAttribute("y1", stY);
+                s.line.setAttribute("x2", s.x); s.line.setAttribute("y2", s.y);
+                s.line.setAttribute("opacity", s.visible ? .8 : 0);
+            });
+            $("kSats").textContent = linked + "/" + SAT_COUNT;
+            $("orbitInfo").textContent = linked + " länkade";
+            return linked;
+        }
+
+        function visibleSats() { return sats.filter(function (s) { return s.visible; }); }
+
+        // ---------- Channels ----------
+        var channels = [];
+        var types = ["voice", "voice", "voice", "sms", "data"];
+        var typeLabel = { voice: "RÖST", sms: "SMS", data: "DATA", idle: "LEDIG" };
+        function maskedImei() { return "3004" + randInt(10, 99) + "••••••" + randInt(1000, 9999); }
+
+        for (var c = 0; c < CHANNELS; c++) {
+            channels.push({ id: "CH" + pad(c + 1), type: "idle" });
+        }
+
+        function startCall(ch) {
+            var vs = visibleSats();
+            if (!vs.length) return;
+            ch.type = types[randInt(0, types.length - 1)];
+            ch.terminal = maskedImei();
+            ch.sat = vs[randInt(0, vs.length - 1)].id;
+            ch.started = Date.now() - randInt(0, 400) * 1000;
+            ch.signal = rand(-112, -84);
+            log("INFO", ch.id + " öppnad: " + typeLabel[ch.type] + " via " + ch.sat + " (" + ch.terminal + ")");
+        }
+        function endCall(ch, reason) {
+            log(reason ? "WARN" : "OK", ch.id + (reason ? " tappad: " + reason : " avslutad normalt") + " efter " + fmtDur(Date.now() - ch.started));
+            ch.type = "idle";
+        }
+
+        function fmtDur(ms) {
+            var s = Math.floor(ms / 1000);
+            return pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+        }
+        function bars(dbm) {
+            var n = dbm > -90 ? 4 : dbm > -98 ? 3 : dbm > -106 ? 2 : 1;
+            var h = '<span class="bars" title="' + dbm.toFixed(0) + ' dBm">';
+            for (var i = 0; i < 4; i++) h += '<i class="' + (i < n ? "on" : "") + '"></i>';
+            return h + "</span>";
+        }
+
+        function renderChannels() {
+            var rows = "", active = 0;
+            channels.forEach(function (ch) {
+                if (ch.type === "idle") {
+                    rows += '<tr class="idle"><td class="mono">' + ch.id + '</td><td>—</td><td><span class="tag idle">' + typeLabel.idle + '</span></td><td>—</td><td>—</td><td>—</td></tr>';
+                } else {
+                    active++;
+                    rows += '<tr><td class="mono">' + ch.id + '</td><td class="mono">' + ch.terminal + '</td><td><span class="tag ' + ch.type + '">' + typeLabel[ch.type] + '</span></td><td class="mono">' + ch.sat + '</td><td>' + bars(ch.signal) + ' <span class="mono" style="color:var(--muted)">' + ch.signal.toFixed(0) + '</span></td><td class="mono">' + fmtDur(Date.now() - ch.started) + '</td></tr>';
+                }
+            });
+            $("chanBody").innerHTML = rows;
+            $("kCalls").textContent = active;
+            $("chanInfo").textContent = active + "/" + CHANNELS + " upptagna";
+            return active;
+        }
+
+        function tickChannels() {
+            var vsIds = visibleSats().map(function (s) { return s.id; });
+            channels.forEach(function (ch) {
+                if (ch.type === "idle") {
+                    if (Math.random() < 0.04) startCall(ch);
+                } else {
+                    ch.signal = Math.max(-120, Math.min(-78, ch.signal + rand(-2.5, 2.5)));
+                    if (vsIds.indexOf(ch.sat) === -1) {
+                        // handover to another visible satellite
+                        if (vsIds.length) {
+                            var next = vsIds[randInt(0, vsIds.length - 1)];
+                            log("INFO", ch.id + " handover " + ch.sat + " → " + next);
+                            ch.sat = next;
+                        } else {
+                            endCall(ch, "ingen satellit i sikte");
+                        }
+                    } else if (ch.signal < -117 && Math.random() < 0.3) {
+                        endCall(ch, "svag signal");
+                    } else if (Math.random() < 0.025) {
+                        endCall(ch);
+                    }
+                }
+            });
+        }
+
+        // ---------- Signal chart ----------
+        var canvas = $("signalCanvas");
+        var ctx = canvas.getContext("2d");
+        var history = [];
+        function avgSignal() {
+            var act = channels.filter(function (c) { return c.type !== "idle"; });
+            if (!act.length) return null;
+            return act.reduce(function (a, c) { return a + c.signal; }, 0) / act.length;
+        }
+        function drawChart() {
+            var dpr = window.devicePixelRatio || 1;
+            var w = canvas.clientWidth, h = canvas.clientHeight;
+            if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+
+            var min = -120, max = -80, padL = 34, padB = 4;
+            function y(v) { return (1 - (v - min) / (max - min)) * (h - padB - 8) + 8; }
+
+            ctx.font = "10px monospace";
+            ctx.fillStyle = "#9b958a";
+            ctx.strokeStyle = "#2a2a2e";
+            ctx.lineWidth = 1;
+            [-80, -90, -100, -110, -120].forEach(function (v) {
+                ctx.beginPath(); ctx.moveTo(padL, y(v)); ctx.lineTo(w, y(v)); ctx.stroke();
+                ctx.fillText(v, 0, y(v) + 3);
+            });
+
+            if (history.length < 2) return;
+            var step = (w - padL) / 59;
+            var x0 = w - (history.length - 1) * step;
+
+            ctx.beginPath();
+            history.forEach(function (v, i) {
+                var px = x0 + i * step, py = y(v);
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.strokeStyle = "#3cc4c0";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.lineTo(x0 + (history.length - 1) * step, h);
+            ctx.lineTo(x0, h);
+            ctx.closePath();
+            var g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, "rgba(60,196,192,.25)");
+            g.addColorStop(1, "rgba(60,196,192,0)");
+            ctx.fillStyle = g;
+            ctx.fill();
+
+            var last = history[history.length - 1];
+            ctx.fillStyle = "#f1e9da";
+            ctx.beginPath(); ctx.arc(w - 2, y(last), 3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // ---------- Resources ----------
+        var res = { cpu: 34, mem: 58, up: 41, down: 63, temp: 22 };
+        function setMeter(id, pct, text) {
+            var f = $(id);
+            f.style.width = Math.max(0, Math.min(100, pct)) + "%";
+            f.classList.toggle("hot", pct > 80);
+            $(id + "T").textContent = text;
+        }
+        function tickResources(active) {
+            res.cpu = Math.max(5, Math.min(98, 18 + active * 2.6 + rand(-6, 6)));
+            res.mem = Math.max(30, Math.min(95, res.mem + rand(-1.5, 1.5)));
+            res.up = Math.max(2, Math.min(100, active * 3.4 + rand(-5, 5)));
+            res.down = Math.max(2, Math.min(100, active * 3.9 + rand(-5, 5)));
+            res.temp = Math.max(-25, Math.min(45, res.temp + rand(-0.3, 0.3)));
+            setMeter("mCpu", res.cpu, res.cpu.toFixed(0) + " %");
+            setMeter("mMem", res.mem, (res.mem / 100 * 32).toFixed(1) + " / 32 GB");
+            setMeter("mUp", res.up, (res.up / 100 * 2.4).toFixed(2) + " / 2.4 Mbit/s");
+            setMeter("mDown", res.down, (res.down / 100 * 4.8).toFixed(2) + " / 4.8 Mbit/s");
+            setMeter("mTemp", (res.temp + 25) / 70 * 100, res.temp.toFixed(1) + " °C");
+        }
+
+        // ---------- Log ----------
+        var logList = $("logList"), logTotal = 0;
+        function log(level, msg) {
+            var d = new Date();
+            var li = document.createElement("li");
+            li.innerHTML = '<time class="mono">' + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()) + '</time><span class="lvl mono ' + level + '">' + level + '</span><span></span>';
+            li.lastChild.textContent = msg;
+            logList.insertBefore(li, logList.firstChild);
+            while (logList.children.length > 80) logList.removeChild(logList.lastChild);
+            logTotal++;
+            $("logCount").textContent = logTotal + " händelser";
+        }
+
+        // ---------- Header ----------
+        function tickHeader(active, linked) {
+            var d = new Date();
+            $("clock").textContent = pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()) + " UTC";
+            var up = Math.floor((Date.now() - startedAt) / 1000);
+            $("kUptime").textContent = Math.floor(up / 86400) + "d " + pad(Math.floor(up % 86400 / 3600)) + "h";
+            var lat = linked ? 38 + (SAT_COUNT - linked) * 4 + rand(-3, 3) : 0;
+            $("kLatency").textContent = linked ? lat.toFixed(0) : "—";
+            var a = avgSignal();
+            $("kSignal").textContent = a === null ? "—" : a.toFixed(0);
+            var dot = $("statusDot"), txt = $("statusText");
+            dot.className = "dot" + (linked === 0 ? " err" : linked < 3 || res.cpu > 85 ? " warn" : "");
+            txt.textContent = linked === 0 ? "INGEN LÄNK" : linked < 3 || res.cpu > 85 ? "BEGRÄNSAD" : "ONLINE";
+            return a;
+        }
+
+        // ---------- Boot ----------
+        log("OK", "Gateway-01 startad, " + CHANNELS + " kanaler tillgängliga");
+        log("INFO", "Antenn kalibrerad, azimut 214°, elevation 38°");
+        updateOrbits();
+        channels.forEach(function (ch, i) { if (i % 3 !== 2 && Math.random() < 0.6) startCall(ch); });
+
+        function tick() {
+            var linked = updateOrbits();
+            tickChannels();
+            var active = renderChannels();
+            tickResources(active);
+            var a = tickHeader(active, linked);
+            history.push(a === null ? -120 : a);
+            if (history.length > 60) history.shift();
+            drawChart();
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        if (!reduceMotion) {
+            (function anim() { updateOrbits(); requestAnimationFrame(anim); })();
+        }
+        window.addEventListener("resize", drawChart);
+    })();
+    </script>
+</body>
+</html>
