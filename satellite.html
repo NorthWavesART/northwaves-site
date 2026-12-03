@@ -2,10 +2,11 @@
 <html lang="sv">
 <head>
     <meta charset="UTF-8">
-    <title>NorthWaves SatCom – Server View</title>
+    <title>NW SatCom Server</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
         :root {
+            color-scheme: dark;
             --bg: #0b0b0c;
             --panel: #151517;
             --panel-2: #1c1c1f;
@@ -20,22 +21,13 @@
             --yellow: #f2c94c;
         }
         * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-        }
+        body { margin: 0; font-family: Arial, sans-serif; background: var(--bg); color: var(--text); }
         a { color: var(--blue); text-decoration: none; }
         .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
 
         header.top {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 16px 24px;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 16px max(24px, env(safe-area-inset-right, 0px)) 16px max(24px, env(safe-area-inset-left, 0px));
             border-bottom: 1px solid var(--line);
             background: linear-gradient(90deg, rgba(240,122,42,.12), rgba(47,143,216,.12));
         }
@@ -44,10 +36,8 @@
         .brand small { display: block; color: var(--muted); font-size: .75em; letter-spacing: .12em; }
         .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
         .pill {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 5px 12px; border-radius: 999px;
-            background: var(--panel-2); border: 1px solid var(--line);
-            font-size: .8em; font-weight: bold; letter-spacing: .05em;
+            display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+            background: var(--panel-2); border: 1px solid var(--line); font-size: .8em; font-weight: bold; letter-spacing: .05em;
         }
         .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
         .dot.warn { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
@@ -55,90 +45,69 @@
         .back { font-size: .85em; }
 
         main {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 16px;
-            padding: 20px 24px 32px;
-            max-width: 1400px;
-            margin: 0 auto;
+            display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 16px;
+            padding: 20px max(24px, env(safe-area-inset-right, 0px)) 32px max(24px, env(safe-area-inset-left, 0px));
+            max-width: 1400px; margin: 0 auto;
         }
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 16px;
-            min-width: 0;
-        }
+        .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
         .card h2 {
-            margin: 0 0 12px;
-            font-size: .8em;
-            letter-spacing: .14em;
-            text-transform: uppercase;
-            color: var(--muted);
-            display: flex; justify-content: space-between; align-items: center;
+            margin: 0 0 12px; font-size: .8em; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+            display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center;
         }
+        .src { font-size: .72em; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+        .sim { display: inline-block; padding: 1px 6px; border-radius: 4px; border: 1px dashed var(--muted); font-size: .9em; letter-spacing: .08em; }
 
-        .kpis { grid-column: span 12; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+        .kpis { grid-column: span 12; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
         .kpi .label { font-size: .72em; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-        .kpi .value { font-size: 1.9em; font-weight: bold; margin-top: 6px; }
+        .kpi .value { font-size: 1.9em; font-weight: bold; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .kpi .sub { font-size: .78em; color: var(--muted); margin-top: 4px; }
-        .kpi .value.orange { color: var(--orange); }
-        .kpi .value.blue { color: var(--blue); }
-        .kpi .value.teal { color: var(--teal); }
+        .orange { color: var(--orange); } .blue { color: var(--blue); } .teal { color: var(--teal); }
 
-        .orbit { grid-column: span 5; }
-        .orbit svg { width: 100%; height: auto; display: block; }
+        .sky { grid-column: span 5; grid-row: span 2; }
+        .sky svg { width: 100%; height: auto; display: block; max-width: 460px; margin: 0 auto; }
         .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .75em; color: var(--muted); margin-top: 8px; }
         .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: var(--c); }
 
-        .channels { grid-column: span 7; }
+        .inview, .facts { grid-column: span 7; }
+        .channels { grid-column: span 12; }
+        .forecast { grid-column: span 12; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: .85em; }
         th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
         th { font-size: .72em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: normal; }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         tr.idle td { color: var(--muted); }
-        .bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
-        .bars i { width: 4px; background: var(--line); border-radius: 1px; }
-        .bars i:nth-child(1) { height: 4px; } .bars i:nth-child(2) { height: 7px; }
-        .bars i:nth-child(3) { height: 10px; } .bars i:nth-child(4) { height: 14px; }
-        .bars i.on { background: var(--teal); }
+        tr.best td:first-child { color: var(--teal); font-weight: bold; }
+        .elbar { display: inline-block; height: 6px; border-radius: 3px; background: var(--teal); vertical-align: middle; margin-right: 6px; }
         .tag { padding: 2px 8px; border-radius: 4px; font-size: .78em; font-weight: bold; }
         .tag.voice { background: rgba(240,122,42,.18); color: var(--orange); }
         .tag.sms { background: rgba(47,143,216,.18); color: var(--blue); }
         .tag.data { background: rgba(60,196,192,.18); color: var(--teal); }
         .tag.idle { background: var(--panel-2); color: var(--muted); }
 
-        .signal { grid-column: span 7; }
-        .signal canvas { width: 100%; height: 180px; display: block; }
+        .facts dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; font-size: .85em; }
+        .facts dt { color: var(--muted); }
+        .facts dd { margin: 0; text-align: right; }
 
-        .resources { grid-column: span 5; }
-        .meter { margin-bottom: 14px; }
-        .meter .row { display: flex; justify-content: space-between; font-size: .82em; margin-bottom: 6px; }
-        .meter .row span:last-child { color: var(--muted); }
-        .track { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
-        .fill { height: 100%; border-radius: 4px; background: var(--blue); transition: width .6s ease; }
-        .fill.hot { background: var(--orange); }
+        .forecast canvas { width: 100%; height: 190px; display: block; }
 
         .log { grid-column: span 12; }
         .log ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; font-size: .8em; }
         .log li { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
         .log time { color: var(--muted); flex-shrink: 0; }
         .log .lvl { width: 46px; flex-shrink: 0; font-weight: bold; }
-        .lvl.INFO { color: var(--blue); } .lvl.WARN { color: var(--yellow); } .lvl.OK { color: var(--green); } .lvl.ERR { color: var(--red); }
+        .lvl.INFO { color: var(--blue); } .lvl.WARN { color: var(--yellow); } .lvl.OK { color: var(--green); } .lvl.AOS { color: var(--teal); } .lvl.LOS { color: var(--muted); }
 
-        footer { text-align: center; padding: 20px; font-size: .85em; color: var(--muted); border-top: 1px solid var(--line); }
+        footer { text-align: center; padding: 20px; font-size: .85em; color: var(--muted); border-top: 1px solid var(--line); line-height: 1.5; }
 
         @media (max-width: 1000px) {
-            .kpis { grid-template-columns: repeat(3, 1fr); }
-            .orbit, .channels, .signal, .resources { grid-column: span 12; }
+            .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .sky, .inview, .channels, .facts { grid-column: span 12; grid-row: auto; }
         }
         @media (max-width: 560px) {
-            header.top, main { padding-left: 16px; padding-right: 16px; }
-            .kpis { grid-template-columns: repeat(2, 1fr); }
-            .kpi .value { font-size: 1.5em; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .fill { transition: none; }
+            .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .kpi .value { font-size: 1.4em; }
+            th, td { padding: 6px 6px; }
         }
     </style>
 </head>
@@ -152,11 +121,11 @@
             </svg>
             <div>
                 <h1>NW-SATCOM // GATEWAY-01</h1>
-                <small>SATELLITE PHONE SERVER · KIRUNA GROUND STATION</small>
+                <small>SATELLITE PHONE SERVER · KIRUNA 67.88°N 21.07°E</small>
             </div>
         </div>
         <div class="status-row">
-            <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">ONLINE</span></span>
+            <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">STARTAR</span></span>
             <span class="pill mono" id="clock">--:--:-- UTC</span>
             <a class="back" href="index.html">← Tillbaka till shoppen</a>
         </div>
@@ -165,66 +134,83 @@
     <main>
         <section class="kpis">
             <div class="card kpi">
-                <div class="label">Upptid</div>
-                <div class="value mono" id="kUptime">—</div>
-                <div class="sub">sedan senaste omstart</div>
-            </div>
-            <div class="card kpi">
-                <div class="label">Aktiva samtal</div>
-                <div class="value orange mono" id="kCalls">—</div>
-                <div class="sub" id="kCallsSub">av 24 kanaler</div>
-            </div>
-            <div class="card kpi">
                 <div class="label">Satelliter i sikte</div>
                 <div class="value blue mono" id="kSats">—</div>
-                <div class="sub">LEO-konstellation</div>
+                <div class="sub" id="kSatsSub">över 8,2° elevation</div>
             </div>
             <div class="card kpi">
-                <div class="label">Snittsignal</div>
-                <div class="value teal mono" id="kSignal">—</div>
-                <div class="sub">dBm, alla länkar</div>
+                <div class="label">Bästa satellit</div>
+                <div class="value teal mono" id="kBest">—</div>
+                <div class="sub" id="kBestSub">—</div>
             </div>
             <div class="card kpi">
-                <div class="label">Latens</div>
-                <div class="value mono" id="kLatency">—</div>
-                <div class="sub">ms tur-retur</div>
+                <div class="label">Signalväg</div>
+                <div class="value mono" id="kDelay">—</div>
+                <div class="sub">ms enkel väg, ljusets hastighet</div>
+            </div>
+            <div class="card kpi">
+                <div class="label">Fri rymd-dämpning</div>
+                <div class="value mono" id="kFspl">—</div>
+                <div class="sub">dB vid 1621 MHz (L-band)</div>
+            </div>
+            <div class="card kpi">
+                <div class="label">Aktiva samtal <span class="sim">SIM</span></div>
+                <div class="value orange mono" id="kCalls">—</div>
+                <div class="sub">av 24 kanaler, simulerat</div>
             </div>
         </section>
 
-        <section class="card orbit">
-            <h2>Konstellation <span class="mono" id="orbitInfo"></span></h2>
-            <svg id="orbitSvg" viewBox="0 0 400 400" role="img" aria-label="Satelliter i omloppsbana runt jorden med länkar till markstationen"></svg>
+        <section class="card sky">
+            <h2>Himmelsvy från Kiruna <span class="mono" id="skyInfo"></span></h2>
+            <svg id="skySvg" viewBox="0 0 400 400" role="img" aria-label="Polärdiagram över Iridium-satelliter ovanför horisonten sett från Kiruna"></svg>
             <div class="legend">
-                <span style="--c: var(--teal)">Länkad</span>
-                <span style="--c: var(--muted)">I bana</span>
-                <span style="--c: var(--orange)">Markstation</span>
+                <span style="--c: var(--teal)">Bästa länk</span>
+                <span style="--c: var(--blue)">I sikte</span>
+                <span style="--c: var(--muted)">Under 8,2°-masken</span>
             </div>
+            <div class="src">Mitten = rakt upp (zenit), ytterkant = horisonten. Linjerna visar banan de kommande 8 minuterna.</div>
+        </section>
+
+        <section class="card inview">
+            <h2>Satelliter över horisonten <span class="mono" id="inviewInfo"></span></h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Satellit</th><th class="num">Elevation</th><th class="num">Azimut</th><th class="num">Avstånd</th><th class="num">Doppler</th><th class="num">Dämpning</th></tr></thead>
+                    <tbody id="inviewBody"></tbody>
+                </table>
+            </div>
+            <div class="src">Positioner räknade med SGP4 i webbläsaren varje sekund. Doppler och dämpning gäller 1621 MHz.</div>
         </section>
 
         <section class="card channels">
-            <h2>Kanaler <span class="mono" id="chanInfo"></span></h2>
+            <h2>Kanaler <span class="sim">SIMULERAT</span> <span class="mono" id="chanInfo"></span></h2>
             <div class="table-wrap">
                 <table>
-                    <thead>
-                        <tr><th>Kanal</th><th>Terminal</th><th>Typ</th><th>Satellit</th><th>Signal</th><th>Tid</th></tr>
-                    </thead>
+                    <thead><tr><th>Kanal</th><th>Terminal</th><th>Typ</th><th>Satellit</th><th class="num">Elevation</th><th class="num">Tid</th></tr></thead>
                     <tbody id="chanBody"></tbody>
                 </table>
             </div>
+            <div class="src">Samtalen är påhittade. Satelliterna de kopplas till, och när de byter satellit, följer de riktiga positionerna.</div>
         </section>
 
-        <section class="card signal">
-            <h2>Signalstyrka (dBm) <span class="mono">senaste 60 s</span></h2>
-            <canvas id="signalCanvas"></canvas>
+        <section class="card facts">
+            <h2>Konstellationen</h2>
+            <dl>
+                <dt>Satelliter i banddata</dt><dd class="mono" id="fCount">—</dd>
+                <dt>Medelhöjd</dt><dd class="mono" id="fAlt">—</dd>
+                <dt>Omloppstid</dt><dd class="mono" id="fPeriod">—</dd>
+                <dt>Inklination</dt><dd class="mono" id="fInc">—</dd>
+                <dt>Banddata från</dt><dd class="mono" id="fEpoch">—</dd>
+                <dt>Källa</dt><dd id="fSource">—</dd>
+                <dt>Användarlänk</dt><dd class="mono">1616–1626,5 MHz</dd>
+                <dt>Aktiva i drift</dt><dd class="mono">66 + reserver</dd>
+            </dl>
+            <div class="src">Höjd, omloppstid och inklination räknas fram ur banddatan. Frekvensband och antal i drift är Iridiums publicerade värden.</div>
         </section>
 
-        <section class="card resources">
-            <h2>Serverresurser</h2>
-            <div class="meter"><div class="row"><span>CPU</span><span id="mCpuT">—</span></div><div class="track"><div class="fill" id="mCpu"></div></div></div>
-            <div class="meter"><div class="row"><span>Minne</span><span id="mMemT">—</span></div><div class="track"><div class="fill" id="mMem"></div></div></div>
-            <div class="meter"><div class="row"><span>Bandbredd upplänk</span><span id="mUpT">—</span></div><div class="track"><div class="fill" id="mUp"></div></div></div>
-            <div class="meter"><div class="row"><span>Bandbredd nedlänk</span><span id="mDownT">—</span></div><div class="track"><div class="fill" id="mDown"></div></div></div>
-            <div class="meter"><div class="row"><span>Antenntemperatur</span><span id="mTempT">—</span></div><div class="track"><div class="fill" id="mTemp"></div></div></div>
+        <section class="card forecast">
+            <h2>Satelliter i sikte, kommande 3 timmar <span class="mono" id="fcInfo"></span></h2>
+            <canvas id="fcCanvas"></canvas>
         </section>
 
         <section class="card log">
@@ -234,304 +220,583 @@
     </main>
 
     <footer>
-        &copy; 2025 NorthWaves · Simulerad data – vyn visar inga riktiga samtal eller terminaler.
+        Banddata: CelesTrak GP-data för Iridium NEXT (<span id="footEpoch">—</span>). Positioner räknas med satellite.js (SGP4).<br>
+        Samtal, terminaler och kanaler är simulerade. &copy; 2025 NorthWaves
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
+    <script>
+    var TLE_SNAPSHOT = [
+    "IRIDIUM 106",
+    "1 41917U 17003A   26336.44692459  .00000009  00000+0 -38060-5 0  9997",
+    "2 41917  86.3972  18.1945 0002357  91.8183 268.3283 14.34217587517326",
+    "IRIDIUM 103",
+    "1 41918U 17003B   26336.36447079 -.00000023  00000+0 -15410-4 0  9995",
+    "2 41918  86.3973  18.1286 0002127  98.7089 261.4348 14.34217300517332",
+    "IRIDIUM 109",
+    "1 41919U 17003C   26336.37081203  .00000004  00000+0 -57240-5 0  9996",
+    "2 41919  86.3973  18.1881 0002035  93.6241 266.5188 14.34217477517306",
+    "IRIDIUM 102",
+    "1 41920U 17003D   26335.36234056  .00000006  00000+0 -49645-5 0  9994",
+    "2 41920  86.3972  18.5295 0002079  94.5132 265.6301 14.34217601517246",
+    "IRIDIUM 105",
+    "1 41921U 17003E   26336.43723153  .00000165  00000+0  51942-4 0  9992",
+    "2 41921  86.3969 346.5488 0002040  93.7519 266.3910 14.34218996519254",
+    "IRIDIUM 104",
+    "1 41922U 17003F   26336.42155367 -.00000012  00000+0 -11392-4 0  9996",
+    "2 41922  86.3973  18.1319 0001962  99.4883 260.6534 14.34217391517383",
+    "IRIDIUM 114",
+    "1 41923U 17003G   26336.42789654 -.00000003  00000+0 -81037-5 0  9993",
+    "2 41923  86.3972  18.1120 0002134  96.8711 263.2728 14.34217459517363",
+    "IRIDIUM 108",
+    "1 41924U 17003H   26336.31664852  .00000070  00000+0  17965-4 0  9994",
+    "2 41924  86.3963 346.4787 0002142  91.6504 268.4937 14.34218079519205",
+    "IRIDIUM 112",
+    "1 41925U 17003J   26336.41521075  .00000030  00000+0  36688-5 0  9995",
+    "2 41925  86.3975  17.9520 0002154  95.8275 264.3166 14.34217791517384",
+    "IRIDIUM 111",
+    "1 41926U 17003K   26336.40252624 -.00000025  00000+0 -15949-4 0  9998",
+    "2 41926  86.3971  18.0314 0002137  95.5770 264.5670 14.34217242517363",
+    "IRIDIUM 113",
+    "1 42803U 17039A   26336.52202652  .00000137  00000+0  41730-4 0  9990",
+    "2 42803  86.3978 251.7853 0002244  84.0935 276.0516 14.34216895495314",
+    "IRIDIUM 123",
+    "1 42804U 17039B   26336.35420021  .00000049  00000+0  10502-4 0  9999",
+    "2 42804  86.3951 283.3333 0002224  87.4213 272.7238 14.34217995494050",
+    "IRIDIUM 120",
+    "1 42805U 17039C   26336.30637772  .00000155  00000+0  48443-4 0  9991",
+    "2 42805  86.3962 251.6357 0002139  81.7214 278.4224 14.34219040495276",
+    "IRIDIUM 115",
+    "1 42806U 17039D   26336.31518556  .00000238  00000+0  64677-4 0  9990",
+    "2 42806  86.4500 251.7837 0002309  86.5140 273.6325 14.43280597498514",
+    "IRIDIUM 118",
+    "1 42807U 17039E   26336.38591338  .00000041  00000+0  75378-5 0  9990",
+    "2 42807  86.3951 283.3175 0002122  84.8520 275.2918 14.34217863494053",
+    "IRIDIUM 117",
+    "1 42808U 17039F   26336.40494071  .00000083  00000+0  22407-4 0  9990",
+    "2 42808  86.3950 283.2657 0002215  86.1122 274.0327 14.34218295494087",
+    "IRIDIUM 126",
+    "1 42809U 17039G   26336.36054311  .00000028  00000+0  30562-5 0  9996",
+    "2 42809  86.3948 283.3385 0001999  87.9783 272.1641 14.34217867494053",
+    "IRIDIUM 124",
+    "1 42810U 17039H   26336.38765911  .00000176  00000+0  46275-4 0  9996",
+    "2 42810  86.4513 220.0223 0002083  86.2191 273.9248 14.43282608499370",
+    "IRIDIUM 128",
+    "1 42811U 17039J   26336.42104983  .00000066  00000+0  16617-4 0  9993",
+    "2 42811  86.3951 314.8400 0002232  88.0140 272.1312 14.34217931494099",
+    "IRIDIUM 121",
+    "1 42812U 17039K   26336.37957097  .00000038  00000+0  63944-5 0  9995",
+    "2 42812  86.3952 283.3591 0002218  85.5314 274.6135 14.34217819493938",
+    "IRIDIUM 133",
+    "1 42955U 17061A   26336.38300887  .00000173  00000+0  54670-4 0  9993",
+    "2 42955  86.3952 314.9779 0002249  87.7598 272.3855 14.34219237478884",
+    "IRIDIUM 100",
+    "1 42956U 17061B   26336.37665175  .00000064  00000+0  15817-4 0  9996",
+    "2 42956  86.3951 314.8952 0002200  88.3913 271.7534 14.34217891478882",
+    "IRIDIUM 122",
+    "1 42957U 17061C   26336.41470757  .00000190  00000+0  60879-4 0  9990",
+    "2 42957  86.3951 314.8799 0002205  89.8360 270.3089 14.34218285478898",
+    "IRIDIUM 129",
+    "1 42958U 17061D   26336.44007753  .00000114  00000+0  33662-4 0  9992",
+    "2 42958  86.3951 314.9382 0002063  91.2506 268.8926 14.34217961478914",
+    "IRIDIUM 119",
+    "1 42959U 17061E   26336.40836515  .00000053  00000+0  11696-4 0  9990",
+    "2 42959  86.3954 314.9480 0002204  90.1641 269.9807 14.34217700478924",
+    "IRIDIUM 107",
+    "1 42960U 17061F   26336.42739266  .00000058  00000+0  13652-4 0  9998",
+    "2 42960  86.3952 314.9622 0002350  90.9716 269.1749 14.34217880478932",
+    "IRIDIUM 132",
+    "1 42961U 17061G   26336.43373507  .00000111  00000+0  32408-4 0  9992",
+    "2 42961  86.3951 314.9378 0002200  89.0936 271.0512 14.34218110478934",
+    "IRIDIUM 136",
+    "1 42962U 17061H   26336.39568079  .00000186  00000+0  59268-4 0  9993",
+    "2 42962  86.3952 314.9613 0002189  88.3115 271.8332 14.34218309478944",
+    "IRIDIUM 139",
+    "1 42963U 17061J   26336.40202201  .00000117  00000+0  34592-4 0  9995",
+    "2 42963  86.3954 315.0233 0002218  88.3886 271.7564 14.34217857478959",
+    "IRIDIUM 125",
+    "1 42964U 17061K   26336.38933758  .00000192  00000+0  61625-4 0  9991",
+    "2 42964  86.3956 315.0929 0002322  99.3804 260.7654 14.34218600478968",
+    "IRIDIUM 135",
+    "1 43070U 17083A   26336.29369359  .00000018  00000+0 -64192-6 0  9996",
+    "2 43070  86.3967 251.7066 0002077  84.7249 275.4184 14.34217770468243",
+    "IRIDIUM 138",
+    "1 43071U 17083B   26336.31906328 -.00000368  00000+0 -13833-3 0  9995",
+    "2 43071  86.3986 251.4174 0002086  86.9559 273.1876 14.34216256468230",
+    "IRIDIUM 116",
+    "1 43072U 17083C   26336.28735935  .00000186  00000+0  59414-4 0  9998",
+    "2 43072  86.3968 251.6933 0002298  79.7334 280.4121 14.34216063468265",
+    "IRIDIUM 130",
+    "1 43073U 17083D   26336.32540588  .00000063  00000+0  15281-4 0  9990",
+    "2 43073  86.3973 251.9688 0002240  84.7320 275.4131 14.34218391468216",
+    "IRIDIUM 151",
+    "1 43074U 17083E   26336.30003580  .00000039  00000+0  66948-5 0  9995",
+    "2 43074  86.3967 251.7495 0002090  83.2596 276.8838 14.34218093468236",
+    "IRIDIUM 134",
+    "1 43075U 17083F   26335.77994353 -.00000002  00000+0 -78941-5 0  9991",
+    "2 43075  86.3970 251.9774 0002031  84.1090 276.0337 14.34217170468126",
+    "IRIDIUM 137",
+    "1 43076U 17083G   26336.49031411  .00000053  00000+0  11852-4 0  9990",
+    "2 43076  86.3973 251.7765 0002066  76.0892 284.0533 14.34217912468295",
+    "IRIDIUM 141",
+    "1 43077U 17083H   26336.48398958  .00000205  00000+0  66151-4 0  9993",
+    "2 43077  86.3969 251.6003 0002063  83.5247 276.6184 14.34215072468293",
+    "IRIDIUM 153",
+    "1 43078U 17083J   26336.43615012  .00000005  00000+0 -53820-5 0  9991",
+    "2 43078  86.3993 220.1206 0001876  87.5102 272.6309 14.34217469469391",
+    "IRIDIUM 131",
+    "1 43079U 17083K   26336.47129823  .00000178  00000+0  56594-4 0  9996",
+    "2 43079  86.3973 251.8021 0004666  80.0523 280.1199 14.34217789468228",
+    "IRIDIUM 144",
+    "1 43249U 18030A   26336.44249127  .00000174  00000+0  55035-4 0  9990",
+    "2 43249  86.3988 220.0432 0002086  83.3882 276.7551 14.34219943454250",
+    "IRIDIUM 149",
+    "1 43250U 18030B   26336.37906635  .00000029  00000+0  31278-5 0  9991",
+    "2 43250  86.3988 220.0349 0001983  88.6253 271.5170 14.34217891454265",
+    "IRIDIUM 157",
+    "1 43251U 18030C   26336.39809410  .00000008  00000+0 -42956-5 0  9990",
+    "2 43251  86.3990 220.0836 0001926  86.3591 273.7825 14.34217644454242",
+    "IRIDIUM 140",
+    "1 43252U 18030D   26335.44036235  .00000010  00000+0 -34265-5 0  9990",
+    "2 43252  86.3992 220.4957 0001934  86.8925 273.2492 14.34216470454160",
+    "IRIDIUM 145",
+    "1 43253U 18030E   26335.63698357  .00000070  00000+0  17932-4 0  9997",
+    "2 43253  86.3990 220.3858 0002242  83.0715 277.0736 14.34217854454123",
+    "IRIDIUM 146",
+    "1 43254U 18030F   26336.38539986  .00000184  00000+0  58682-4 0  9996",
+    "2 43254  86.3989 220.0849 0002079  83.1660 276.9772 14.34217539454248",
+    "IRIDIUM 148",
+    "1 43255U 18030G   26335.44670573  .00000141  00000+0  43172-4 0  9992",
+    "2 43255  86.3993 220.5225 0002051  83.9767 276.1662 14.34217596454145",
+    "IRIDIUM 142",
+    "1 43256U 18030H   26336.39175256  .00000136  00000+0  41419-4 0  9992",
+    "2 43256  86.3974 220.0111 0002195  82.6069 277.5376 14.34217882454240",
+    "IRIDIUM 150",
+    "1 43257U 18030J   26336.42980419 -.00000019  00000+0 -13690-4 0  9994",
+    "2 43257  86.3992 220.1164 0001953  86.3976 273.7443 14.34216256454279",
+    "IRIDIUM 143",
+    "1 43258U 18030K   26336.41077972 -.00000007  00000+0 -94729-5 0  9995",
+    "2 43258  86.3996 220.2234 0001981  85.6874 274.4548 14.34217461454209",
+    "IRIDIUM 161",
+    "1 43478U 18047C   26336.43493887  .00000197  00000+0  52649-4 0  9998",
+    "2 43478  86.4497  18.1037 0002119  95.2949 264.8494 14.43281324449407",
+    "IRIDIUM 152",
+    "1 43479U 18047D   26336.38349644  .00000078  00000+0  20806-4 0  9992",
+    "2 43479  86.3974  17.9885 0002185  94.9765 265.1680 14.34218511446596",
+    "IRIDIUM 147",
+    "1 43480U 18047E   26336.38984042  .00000036  00000+0  57956-5 0  9992",
+    "2 43480  86.3974  17.9937 0002237  92.1132 268.0320 14.34218044446596",
+    "IRIDIUM 110",
+    "1 43481U 18047F   26336.39618198  .00000024  00000+0  14433-5 0  9990",
+    "2 43481  86.3978  18.0873 0002037  98.0212 262.1215 14.34218019446583",
+    "IRIDIUM 162",
+    "1 43482U 18047G   26336.35930294  .00000192  00000+0  50954-4 0  9994",
+    "2 43482  86.4497  18.0249 0002206  95.3027 264.8426 14.43281905449388",
+    "IRIDIUM 160",
+    "1 43569U 18061A   26336.41178965 -.00000250  00000+0 -96423-4 0  9990",
+    "2 43569  86.3959 346.4821 0002118  90.4625 269.6813 14.34215503437484",
+    "IRIDIUM 166",
+    "1 43570U 18061B   26336.43715644  .00000096  00000+0  27134-4 0  9994",
+    "2 43570  86.3968 346.4199 0002192  91.0141 269.1306 14.34217334437516",
+    "IRIDIUM 158",
+    "1 43571U 18061C   26336.40544507  .00000041  00000+0  76990-5 0  9995",
+    "2 43571  86.3966 346.4431 0002204  93.1348 267.0100 14.34217877437476",
+    "IRIDIUM 165",
+    "1 43572U 18061D   26336.43081558  .00000056  00000+0  12877-4 0  9990",
+    "2 43572  86.3967 346.4822 0002224  90.8358 269.3093 14.34218007437505",
+    "IRIDIUM 155",
+    "1 43573U 18061E   26336.39276022  .00000026  00000+0  21641-5 0  9995",
+    "2 43573  86.3962 346.3585 0002249  91.8250 268.3203 14.34217727437460",
+    "IRIDIUM 154",
+    "1 43574U 18061F   26336.30396388  .00000149  00000+0  45981-4 0  9993",
+    "2 43574  86.3968 346.5378 0002204  90.1205 270.0243 14.34218147437508",
+    "IRIDIUM 163",
+    "1 43575U 18061G   26336.42447184  .00000059  00000+0  14036-4 0  9995",
+    "2 43575  86.3964 346.3971 0002163  92.5236 267.6208 14.34218175437498",
+    "IRIDIUM 156",
+    "1 43576U 18061H   26336.39910329 -.00000001  00000+0 -73244-5 0  9994",
+    "2 43576  86.3959 346.4154 0002180  91.9854 268.1591 14.34217413437489",
+    "IRIDIUM 164",
+    "1 43577U 18061J   26336.31030605  .00000077  00000+0  20564-4 0  9994",
+    "2 43577  86.3965 346.4954 0002295  89.4960 270.6499 14.34217994437515",
+    "IRIDIUM 159",
+    "1 43578U 18061K   26336.41813100 -.00000023  00000+0 -15228-4 0  9999",
+    "2 43578  86.3957 346.3835 0002030  92.6076 267.5352 14.34217205437490",
+    "IRIDIUM 180",
+    "1 43922U 19002A   26336.41762619  .00000039  00000+0  67982-5 0  9996",
+    "2 43922  86.3950 283.2662 0002149  84.5841 275.5600 14.34217808413100",
+    "IRIDIUM 176",
+    "1 43923U 19002B   26335.56344426  .00000433  00000+0  64818-4 0  9996",
+    "2 43923  86.6072 283.5413 0002440  89.7364 270.4133 14.72256011423878",
+    "IRIDIUM 168",
+    "1 43924U 19002C   26336.34151544  .00000050  00000+0  10846-4 0  9998",
+    "2 43924  86.3954 283.3798 0002162  84.7718 275.3724 14.34217934413078",
+    "IRIDIUM 173",
+    "1 43925U 19002D   26336.39859910  .00000175  00000+0  55404-4 0  9993",
+    "2 43925  86.3946 283.2378 0002253  85.7020 274.4433 14.34217835413067",
+    "IRIDIUM 169",
+    "1 43926U 19002E   26336.43809463  .00000087  00000+0  22068-4 0  9999",
+    "2 43926  86.4209 314.8776 0002462  92.0509 268.0971 14.38608686414417",
+    "IRIDIUM 172",
+    "1 43927U 19002F   26336.39225648  .00000058  00000+0  13763-4 0  9992",
+    "2 43927  86.3951 283.2491 0002154  86.0719 274.0723 14.34217875413073",
+    "IRIDIUM 175",
+    "1 43928U 19002G   26336.42997683  .00000216  00000+0  57612-4 0  9999",
+    "2 43928  86.4543 220.1841 0004626  48.4563 311.7035 14.43677058423255",
+    "IRIDIUM 171",
+    "1 43929U 19002H   26336.37322831  .00000028  00000+0  27801-5 0  9990",
+    "2 43929  86.3961 283.5820 0002199  84.0828 276.0618 14.34217762413062",
+    "IRIDIUM 170",
+    "1 43930U 19002J   26336.38536581  .00000503  00000+0  75800-4 0  9991",
+    "2 43930  86.6073 283.1987 0002441  86.7201 273.4295 14.72244199424009",
+    "IRIDIUM 167",
+    "1 43931U 19002K   26336.36688618 -.00000018  00000+0 -13532-4 0  9996",
+    "2 43931  86.3951 283.2834 0002342  83.9247 276.2216 14.34217522413069",
+    "IRIDIUM 181",
+    "1 56726U 23068S   26336.43821918  .00000217  00000+0  58532-4 0  9997",
+    "2 56726  86.4503 346.4817 0002157  89.1943 270.9505 14.43311202186707",
+    "IRIDIUM 177",
+    "1 56727U 23068T   26336.49390854  .00000226  00000+0  60662-4 0  9991",
+    "2 56727  86.4497 251.7806 0004776  58.8511 301.3158 14.43659728191065",
+    "IRIDIUM 174",
+    "1 56728U 23068U   26336.37289242  .00000546  00000+0  82687-4 0  9993",
+    "2 56728  86.6081 283.3682 0002442  89.0537 271.0960 14.72251431190763",
+    "IRIDIUM 178",
+    "1 56729U 23068V   26336.45753014  .00000697  00000+0  88692-4 0  9995",
+    "2 56729  86.6522 315.0833 0002439  88.8966 271.2535 14.80037691191258",
+    "IRIDIUM 179",
+    "1 56730U 23068W   26336.38456830  .00000711  00000+0  90513-4 0  9997",
+    "2 56730  86.6766 324.5984 0002479  89.3345 270.8161 14.80046195191241"
+    ];
+    var TRY_LIVE = true;
+    </script>
     <script>
     (function () {
         "use strict";
-
+        var S = window.satellite;
         var CHANNELS = 24;
-        var SAT_COUNT = 12;
-        var startedAt = Date.now() - (3 * 86400 + 7 * 3600 + 42 * 60) * 1000;
-        var pageStart = Date.now();
-        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var MASK = 8.2;                       // Iridium minimum elevation, degrees
+        var FREQ = 1621.25e6;                 // Hz, mid L-band
+        var C = 299792.458;                   // km/s
+        var GS = { lat: 67.8833, lon: 21.0667, h: 0.341 };
+        var observer = S ? { latitude: S.degreesToRadians(GS.lat), longitude: S.degreesToRadians(GS.lon), height: GS.h } : null;
 
-        function rand(min, max) { return min + Math.random() * (max - min); }
-        function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
-        function pad(n) { return String(n).padStart(2, "0"); }
         function $(id) { return document.getElementById(id); }
+        function pad(n) { return String(n).padStart(2, "0"); }
+        function rand(a, b) { return a + Math.random() * (b - a); }
+        function randInt(a, b) { return Math.floor(rand(a, b + 1)); }
+        function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+        function hhmmss(d) { return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()); }
+        function fmtNum(n, dec) { return n.toFixed(dec).replace(".", ","); }
 
-        // ---------- Satellites ----------
-        var sats = [];
-        for (var i = 0; i < SAT_COUNT; i++) {
-            sats.push({
-                id: "NW-" + pad(i + 1),
-                ring: i % 3,
-                base: (i / SAT_COUNT) * Math.PI * 2 + (i % 3) * 0.4,
-                speed: 0.035 - (i % 3) * 0.008 // rad/s
-            });
+        // ---------- Log ----------
+        var logList = $("logList"), logTotal = 0;
+        function log(level, msg) {
+            var li = document.createElement("li");
+            li.innerHTML = '<time class="mono"></time><span class="lvl mono"></span><span></span>';
+            li.children[0].textContent = hhmmss(new Date());
+            li.children[1].textContent = level;
+            li.children[1].className = "lvl mono " + level;
+            li.children[2].textContent = msg;
+            logList.insertBefore(li, logList.firstChild);
+            while (logList.children.length > 80) logList.removeChild(logList.lastChild);
+            $("logCount").textContent = (++logTotal) + " händelser";
         }
-        var station = { angle: -Math.PI / 2 - 0.35 }; // on earth surface
 
-        var svg = $("orbitSvg");
-        var NS = "http://www.w3.org/2000/svg";
-        var CX = 200, CY = 200, EARTH_R = 80, RINGS = [125, 150, 175];
+        if (!S) {
+            $("statusDot").className = "dot err";
+            $("statusText").textContent = "BANBERÄKNING SAKNAS";
+            log("WARN", "Kunde inte ladda satellite.js, positioner kan inte räknas.");
+            return;
+        }
 
+        // ---------- TLE parsing ----------
+        var sats = [];
+        function parseTle(text) {
+            var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+            var out = [];
+            for (var i = 0; i + 2 < lines.length + 1; i += 3) {
+                var name = lines[i], l1 = lines[i + 1], l2 = lines[i + 2];
+                if (!l1 || !l2 || l1[0] !== "1" || l2[0] !== "2") continue;
+                try {
+                    var rec = S.twoline2satrec(l1, l2);
+                    if (rec.error) continue;
+                    out.push({ name: name.replace(/^IRIDIUM\s*/i, "IRIDIUM "), short: name.replace(/^IRIDIUM\s*/i, "IR-"), rec: rec });
+                } catch (e) { /* skip bad record */ }
+            }
+            return out;
+        }
+
+        function look(sat, date) {
+            var pv = S.propagate(sat.rec, date);
+            if (!pv || !pv.position) return null;
+            var ecf = S.eciToEcf(pv.position, S.gstime(date));
+            var la = S.ecfToLookAngles(observer, ecf);
+            return { el: S.radiansToDegrees(la.elevation), az: (S.radiansToDegrees(la.azimuth) + 360) % 360, range: la.rangeSat };
+        }
+        function fspl(km) { return 20 * Math.log10(km) + 20 * Math.log10(FREQ / 1e6) + 32.44; }
+
+        // ---------- Sky plot ----------
+        var svg = $("skySvg"), NS = "http://www.w3.org/2000/svg", CX = 200, CY = 200, R = 175;
         function el(name, attrs, parent) {
             var e = document.createElementNS(NS, name);
             for (var k in attrs) e.setAttribute(k, attrs[k]);
             (parent || svg).appendChild(e);
             return e;
         }
-
-        var defs = el("defs", {});
-        var grad = el("radialGradient", { id: "earthG", cx: "40%", cy: "35%", r: "70%" }, defs);
-        el("stop", { offset: "0%", "stop-color": "#2f8fd8" }, grad);
-        el("stop", { offset: "100%", "stop-color": "#0d2a44" }, grad);
-
-        RINGS.forEach(function (r) {
-            el("circle", { cx: CX, cy: CY, r: r, fill: "none", stroke: "#2a2a2e", "stroke-dasharray": "3 5" });
+        function skyXY(az, elev) {
+            var r = (90 - Math.max(0, elev)) / 90 * R, a = az * Math.PI / 180;
+            return [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+        }
+        el("circle", { cx: CX, cy: CY, r: R, fill: "#0f1a24", stroke: "#2a2a2e" });
+        el("circle", { cx: CX, cy: CY, r: (90 - MASK) / 90 * R, fill: "none", stroke: "#f07a2a", "stroke-dasharray": "4 4", opacity: .55 });
+        [30, 60].forEach(function (e) { el("circle", { cx: CX, cy: CY, r: (90 - e) / 90 * R, fill: "none", stroke: "#2a2a2e", "stroke-dasharray": "3 5" }); });
+        el("line", { x1: CX - R, y1: CY, x2: CX + R, y2: CY, stroke: "#2a2a2e" });
+        el("line", { x1: CX, y1: CY - R, x2: CX, y2: CY + R, stroke: "#2a2a2e" });
+        [["N", 0], ["Ö", 90], ["S", 180], ["V", 270]].forEach(function (d) {
+            var p = skyXY(d[1], -14);
+            var t = el("text", { x: p[0], y: p[1] + 4, "text-anchor": "middle", "font-size": 12, "font-weight": "bold", fill: "#9b958a" });
+            t.textContent = d[0];
         });
-        el("circle", { cx: CX, cy: CY, r: EARTH_R, fill: "url(#earthG)" });
-        el("path", { d: "M135 205 Q160 180 185 205 T235 205 T265 200", fill: "none", stroke: "#3cc4c0", "stroke-width": 3, "stroke-linecap": "round", opacity: .7 });
-        el("path", { d: "M150 230 Q175 212 200 230 T250 228", fill: "none", stroke: "#3cc4c0", "stroke-width": 2, "stroke-linecap": "round", opacity: .45 });
-
-        var linkLayer = el("g", {});
-        var satLayer = el("g", {});
-        var stX = CX + Math.cos(station.angle) * EARTH_R;
-        var stY = CY + Math.sin(station.angle) * EARTH_R;
-        el("circle", { cx: stX, cy: stY, r: 6, fill: "#f07a2a", stroke: "#0b0b0c", "stroke-width": 2 });
-
-        sats.forEach(function (s) {
-            s.g = el("g", {}, satLayer);
-            s.dot = el("circle", { r: 5, fill: "#9b958a" }, s.g);
-            s.label = el("text", { "font-size": 9, fill: "#9b958a", "font-family": "monospace", dx: 8, dy: 3 }, s.g);
-            s.label.textContent = s.id;
-            s.line = el("line", { stroke: "#3cc4c0", "stroke-width": 1.2, "stroke-dasharray": "4 3", opacity: 0 }, linkLayer);
+        [30, 60].forEach(function (e) {
+            var t = el("text", { x: CX + 4, y: CY - (90 - e) / 90 * R - 3, "font-size": 9, fill: "#6b665e", "font-family": "monospace" });
+            t.textContent = e + "°";
         });
+        el("circle", { cx: CX, cy: CY, r: 4, fill: "#f07a2a" });
+        var trackLayer = el("g", {}), dotLayer = el("g", {});
 
-        function updateOrbits() {
-            var linked = 0;
+        function drawTracks(now) {
+            trackLayer.innerHTML = "";
             sats.forEach(function (s) {
-                var t = (reduceMotion ? 0 : (Date.now() - pageStart) / 1000);
-                s.angle = s.base + s.speed * t;
-                var r = RINGS[s.ring];
-                s.x = CX + Math.cos(s.angle) * r;
-                s.y = CY + Math.sin(s.angle) * r;
-                s.g.setAttribute("transform", "translate(" + s.x.toFixed(1) + "," + s.y.toFixed(1) + ")");
-                // visible if angular distance from station is small enough (above horizon)
-                var d = Math.atan2(Math.sin(s.angle - station.angle), Math.cos(s.angle - station.angle));
-                s.visible = Math.abs(d) < 0.95;
-                if (s.visible) linked++;
-                s.dot.setAttribute("fill", s.visible ? "#3cc4c0" : "#9b958a");
-                s.label.setAttribute("fill", s.visible ? "#f1e9da" : "#6b665e");
-                s.line.setAttribute("x1", stX); s.line.setAttribute("y1", stY);
-                s.line.setAttribute("x2", s.x); s.line.setAttribute("y2", s.y);
-                s.line.setAttribute("opacity", s.visible ? .8 : 0);
+                if (!s.cur || s.cur.el < -2) return;
+                var pts = [];
+                for (var m = 0; m <= 8; m += 0.5) {
+                    var l = look(s, new Date(now.getTime() + m * 60000));
+                    if (!l || l.el < 0) break;
+                    pts.push(skyXY(l.az, l.el).map(function (v) { return v.toFixed(1); }).join(","));
+                }
+                if (pts.length > 1) el("polyline", { points: pts.join(" "), fill: "none", stroke: s.cur.el >= MASK ? "#2f8fd8" : "#6b665e", "stroke-width": 1.5, opacity: .55 }, trackLayer);
             });
-            $("kSats").textContent = linked + "/" + SAT_COUNT;
-            $("orbitInfo").textContent = linked + " länkade";
-            return linked;
         }
 
-        function visibleSats() { return sats.filter(function (s) { return s.visible; }); }
+        function drawDots(visible, best) {
+            dotLayer.innerHTML = "";
+            sats.forEach(function (s) {
+                if (!s.cur || s.cur.el < 0) return;
+                var p = skyXY(s.cur.az, s.cur.el), isBest = best === s, on = s.cur.el >= MASK;
+                var col = isBest ? "#3cc4c0" : on ? "#2f8fd8" : "#9b958a";
+                el("circle", { cx: p[0], cy: p[1], r: isBest ? 7 : 5, fill: col, stroke: "#0b0b0c", "stroke-width": 2 }, dotLayer);
+                var left = p[0] > CX + R * 0.55;
+                var t = el("text", { x: left ? p[0] - 9 : p[0] + 9, y: p[1] + 3, "text-anchor": left ? "end" : "start", "font-size": 10, fill: on ? "#f1e9da" : "#6b665e", "font-family": "monospace", "paint-order": "stroke", stroke: "#0f1a24", "stroke-width": 3 }, dotLayer);
+                t.textContent = s.short;
+            });
+        }
 
-        // ---------- Channels ----------
-        var channels = [];
-        var types = ["voice", "voice", "voice", "sms", "data"];
+        // ---------- Simulated channels on real satellites ----------
+        var channels = [], types = ["voice", "voice", "voice", "sms", "data"];
         var typeLabel = { voice: "RÖST", sms: "SMS", data: "DATA", idle: "LEDIG" };
+        for (var c = 0; c < CHANNELS; c++) channels.push({ id: "CH" + pad(c + 1), type: "idle" });
         function maskedImei() { return "3004" + randInt(10, 99) + "••••••" + randInt(1000, 9999); }
+        function fmtDur(ms) { var s = Math.floor(ms / 1000); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); }
 
-        for (var c = 0; c < CHANNELS; c++) {
-            channels.push({ id: "CH" + pad(c + 1), type: "idle" });
+        function pickSat(visible) {
+            // weight towards higher elevation, like a real terminal would
+            var tot = visible.reduce(function (a, s) { return a + s.cur.el; }, 0), r = Math.random() * tot;
+            for (var i = 0; i < visible.length; i++) { r -= visible[i].cur.el; if (r <= 0) return visible[i]; }
+            return visible[0];
         }
-
-        function startCall(ch) {
-            var vs = visibleSats();
-            if (!vs.length) return;
-            ch.type = types[randInt(0, types.length - 1)];
-            ch.terminal = maskedImei();
-            ch.sat = vs[randInt(0, vs.length - 1)].id;
-            ch.started = Date.now() - randInt(0, 400) * 1000;
-            ch.signal = rand(-112, -84);
-            log("INFO", ch.id + " öppnad: " + typeLabel[ch.type] + " via " + ch.sat + " (" + ch.terminal + ")");
+        function tickChannels(visible) {
+            channels.forEach(function (ch) {
+                if (ch.type === "idle") {
+                    if (visible.length && Math.random() < 0.04) {
+                        ch.type = types[randInt(0, types.length - 1)];
+                        ch.terminal = maskedImei();
+                        ch.sat = pickSat(visible);
+                        ch.started = Date.now() - randInt(0, 300) * 1000;
+                        log("INFO", ch.id + " öppnad (sim): " + typeLabel[ch.type] + " via " + ch.sat.name);
+                    }
+                    return;
+                }
+                if (ch.sat.cur.el < MASK) {
+                    var best = visible[0];
+                    if (best) { log("INFO", ch.id + " handover " + ch.sat.name + " → " + best.name + " (" + fmtNum(ch.sat.cur.el, 1) + "° kvar)"); ch.sat = best; }
+                    else { log("WARN", ch.id + " tappad: ingen satellit över masken"); ch.type = "idle"; }
+                } else if (Math.random() < 0.02) {
+                    log("OK", ch.id + " avslutad (sim) efter " + fmtDur(Date.now() - ch.started));
+                    ch.type = "idle";
+                }
+            });
         }
-        function endCall(ch, reason) {
-            log(reason ? "WARN" : "OK", ch.id + (reason ? " tappad: " + reason : " avslutad normalt") + " efter " + fmtDur(Date.now() - ch.started));
-            ch.type = "idle";
-        }
-
-        function fmtDur(ms) {
-            var s = Math.floor(ms / 1000);
-            return pad(Math.floor(s / 60)) + ":" + pad(s % 60);
-        }
-        function bars(dbm) {
-            var n = dbm > -90 ? 4 : dbm > -98 ? 3 : dbm > -106 ? 2 : 1;
-            var h = '<span class="bars" title="' + dbm.toFixed(0) + ' dBm">';
-            for (var i = 0; i < 4; i++) h += '<i class="' + (i < n ? "on" : "") + '"></i>';
-            return h + "</span>";
-        }
-
         function renderChannels() {
             var rows = "", active = 0;
             channels.forEach(function (ch) {
                 if (ch.type === "idle") {
-                    rows += '<tr class="idle"><td class="mono">' + ch.id + '</td><td>—</td><td><span class="tag idle">' + typeLabel.idle + '</span></td><td>—</td><td>—</td><td>—</td></tr>';
+                    rows += '<tr class="idle"><td class="mono">' + ch.id + '</td><td>—</td><td><span class="tag idle">LEDIG</span></td><td>—</td><td class="num">—</td><td class="num">—</td></tr>';
                 } else {
                     active++;
-                    rows += '<tr><td class="mono">' + ch.id + '</td><td class="mono">' + ch.terminal + '</td><td><span class="tag ' + ch.type + '">' + typeLabel[ch.type] + '</span></td><td class="mono">' + ch.sat + '</td><td>' + bars(ch.signal) + ' <span class="mono" style="color:var(--muted)">' + ch.signal.toFixed(0) + '</span></td><td class="mono">' + fmtDur(Date.now() - ch.started) + '</td></tr>';
+                    rows += '<tr><td class="mono">' + ch.id + '</td><td class="mono">' + ch.terminal + '</td><td><span class="tag ' + ch.type + '">' + typeLabel[ch.type] + '</span></td><td class="mono">' + esc(ch.sat.name) + '</td><td class="num mono">' + fmtNum(ch.sat.cur.el, 1) + '°</td><td class="num mono">' + fmtDur(Date.now() - ch.started) + '</td></tr>';
                 }
             });
             $("chanBody").innerHTML = rows;
             $("kCalls").textContent = active;
-            $("chanInfo").textContent = active + "/" + CHANNELS + " upptagna";
-            return active;
+            $("chanInfo").textContent = active + "/" + CHANNELS;
         }
 
-        function tickChannels() {
-            var vsIds = visibleSats().map(function (s) { return s.id; });
-            channels.forEach(function (ch) {
-                if (ch.type === "idle") {
-                    if (Math.random() < 0.04) startCall(ch);
-                } else {
-                    ch.signal = Math.max(-120, Math.min(-78, ch.signal + rand(-2.5, 2.5)));
-                    if (vsIds.indexOf(ch.sat) === -1) {
-                        // handover to another visible satellite
-                        if (vsIds.length) {
-                            var next = vsIds[randInt(0, vsIds.length - 1)];
-                            log("INFO", ch.id + " handover " + ch.sat + " → " + next);
-                            ch.sat = next;
-                        } else {
-                            endCall(ch, "ingen satellit i sikte");
-                        }
-                    } else if (ch.signal < -117 && Math.random() < 0.3) {
-                        endCall(ch, "svag signal");
-                    } else if (Math.random() < 0.025) {
-                        endCall(ch);
-                    }
+        // ---------- Forecast chart ----------
+        var fc = [], canvas = $("fcCanvas"), ctx = canvas.getContext("2d");
+        function computeForecast() {
+            var now = Date.now(); fc = [];
+            for (var m = 0; m <= 180; m += 2) {
+                var d = new Date(now + m * 60000), n = 0;
+                sats.forEach(function (s) { var l = look(s, d); if (l && l.el >= MASK) n++; });
+                fc.push({ t: d, n: n });
+            }
+            var mn = Math.min.apply(null, fc.map(function (p) { return p.n; }));
+            var mx = Math.max.apply(null, fc.map(function (p) { return p.n; }));
+            $("fcInfo").textContent = "min " + mn + " · max " + mx;
+        }
+        function drawForecast() {
+            var dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+            if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+            if (!fc.length) return;
+            var padL = 26, padB = 20, top = 8;
+            var maxN = Math.max(4, Math.ceil(Math.max.apply(null, fc.map(function (p) { return p.n; })) / 2) * 2);
+            function y(v) { return top + (1 - v / maxN) * (h - padB - top); }
+            function x(i) { return padL + i / (fc.length - 1) * (w - padL - 4); }
+            ctx.font = "10px monospace"; ctx.fillStyle = "#9b958a"; ctx.strokeStyle = "#2a2a2e"; ctx.lineWidth = 1;
+            for (var v = 0; v <= maxN; v += 2) { ctx.beginPath(); ctx.moveTo(padL, y(v)); ctx.lineTo(w, y(v)); ctx.stroke(); ctx.fillText(v, 4, y(v) + 3); }
+            var step = w < 520 ? 60 : 30;
+            fc.forEach(function (p, i) {
+                var mins = i * 2;
+                if (mins % step === 0) { ctx.fillText(pad(p.t.getUTCHours()) + ":" + pad(p.t.getUTCMinutes()), Math.min(x(i) - 14, w - 34), h - 5); }
+            });
+            ctx.beginPath();
+            fc.forEach(function (p, i) {
+                var px = x(i), py = y(p.n);
+                if (i === 0) ctx.moveTo(px, py); else { ctx.lineTo(px, y(fc[i - 1].n)); ctx.lineTo(px, py); }
+            });
+            ctx.strokeStyle = "#3cc4c0"; ctx.lineWidth = 2; ctx.stroke();
+            ctx.lineTo(x(fc.length - 1), y(0)); ctx.lineTo(x(0), y(0)); ctx.closePath();
+            var g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(60,196,192,.28)"); g.addColorStop(1, "rgba(60,196,192,0)");
+            ctx.fillStyle = g; ctx.fill();
+            ctx.fillStyle = "#f1e9da"; ctx.beginPath(); ctx.arc(x(0), y(fc[0].n), 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // ---------- Facts ----------
+        function renderFacts(source) {
+            var n = sats.length;
+            var alt = 0, per = 0, inc = 0, newest = 0;
+            sats.forEach(function (s) {
+                var r = s.rec;
+                alt += r.a * 6378.135 - 6378.135;
+                per += 2 * Math.PI / r.no;
+                inc += r.inclo * 180 / Math.PI;
+                newest = Math.max(newest, r.jdsatepoch + (r.jdsatepochF || 0));
+            });
+            $("fCount").textContent = n;
+            $("fAlt").textContent = "≈ " + Math.round(alt / n) + " km";
+            $("fPeriod").textContent = fmtNum(per / n, 1) + " min";
+            $("fInc").textContent = fmtNum(inc / n, 2) + "°";
+            var epoch = new Date((newest - 2440587.5) * 86400000);
+            var txt = epoch.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+            $("fEpoch").textContent = txt;
+            $("fSource").textContent = source;
+            $("footEpoch").textContent = "epok " + txt;
+            return epoch;
+        }
+
+        // ---------- Main loop ----------
+        var epoch, prevVisible = {}, first = true;
+        function tick() {
+            var now = new Date();
+            $("clock").textContent = hhmmss(now) + " UTC";
+            var later = new Date(now.getTime() + 1000);
+            sats.forEach(function (s) {
+                s.cur = look(s, now);
+                var l2 = s.cur ? look(s, later) : null;
+                s.rate = l2 ? l2.range - s.cur.range : 0;   // km/s
+            });
+            var visible = sats.filter(function (s) { return s.cur && s.cur.el >= MASK; })
+                              .sort(function (a, b) { return b.cur.el - a.cur.el; });
+            var best = visible[0] || null;
+
+            visible.forEach(function (s) { if (!prevVisible[s.name] && !first) log("AOS", s.name + " över masken, azimut " + Math.round(s.cur.az) + "°"); });
+            sats.forEach(function (s) { if (prevVisible[s.name] && !(s.cur && s.cur.el >= MASK)) log("LOS", s.name + " under masken"); });
+            prevVisible = {}; visible.forEach(function (s) { prevVisible[s.name] = true; });
+            first = false;
+
+            $("kSats").textContent = visible.length;
+            $("kSatsSub").textContent = "av " + sats.length + ", över 8,2° elevation";
+            $("skyInfo").textContent = visible.length + " i sikte";
+            $("inviewInfo").textContent = visible.length + " st";
+            if (best) {
+                $("kBest").textContent = best.short;
+                $("kBestSub").textContent = fmtNum(best.cur.el, 1) + "° elevation, " + Math.round(best.cur.range) + " km";
+                $("kDelay").textContent = fmtNum(best.cur.range / C * 1000, 2);
+                $("kFspl").textContent = fmtNum(fspl(best.cur.range), 1);
+            } else {
+                ["kBest", "kDelay", "kFspl"].forEach(function (id) { $(id).textContent = "—"; });
+                $("kBestSub").textContent = "ingen satellit över masken";
+            }
+
+            var rows = "";
+            visible.forEach(function (s) {
+                var dop = -s.rate / C * FREQ / 1000;
+                rows += '<tr class="' + (s === best ? "best" : "") + '"><td class="mono">' + esc(s.name) + '</td>' +
+                    '<td class="num mono"><span class="elbar" style="width:' + Math.round(s.cur.el / 90 * 40) + 'px"></span>' + fmtNum(s.cur.el, 1) + '°</td>' +
+                    '<td class="num mono">' + Math.round(s.cur.az) + '°</td>' +
+                    '<td class="num mono">' + Math.round(s.cur.range) + ' km</td>' +
+                    '<td class="num mono">' + (dop > 0 ? "+" : "") + fmtNum(dop, 1) + ' kHz</td>' +
+                    '<td class="num mono">' + fmtNum(fspl(s.cur.range), 1) + ' dB</td></tr>';
+            });
+            $("inviewBody").innerHTML = rows || '<tr class="idle"><td colspan="6">Ingen satellit över 8,2° just nu.</td></tr>';
+
+            drawDots(visible, best);
+            tickChannels(visible);
+            renderChannels();
+
+            var ageDays = (now - epoch) / 86400000;
+            var dot = $("statusDot"), txt = $("statusText");
+            if (!visible.length) { dot.className = "dot err"; txt.textContent = "INGEN LÄNK"; }
+            else if (ageDays > 14) { dot.className = "dot warn"; txt.textContent = "BANDDATA " + Math.round(ageDays) + " DGR"; }
+            else { dot.className = "dot"; txt.textContent = "ONLINE"; }
+        }
+
+        function start(text, source) {
+            sats = parseTle(text);
+            if (!sats.length) { log("WARN", "Ingen giltig banddata."); return; }
+            epoch = renderFacts(source);
+            log("OK", sats.length + " Iridium-satelliter laddade (" + source + ")");
+            var ageDays = (Date.now() - epoch) / 86400000;
+            if (ageDays > 14) log("WARN", "Banddatan är " + Math.round(ageDays) + " dagar gammal, positionerna blir mindre exakta.");
+            tick();
+            var vis = sats.filter(function (s) { return s.cur && s.cur.el >= MASK; });
+            channels.forEach(function (ch, i) {
+                if (vis.length && i % 3 !== 2 && Math.random() < 0.6) {
+                    ch.type = types[randInt(0, types.length - 1)]; ch.terminal = maskedImei();
+                    ch.sat = pickSat(vis); ch.started = Date.now() - randInt(0, 400) * 1000;
                 }
             });
+            drawTracks(new Date());
+            computeForecast(); drawForecast();
+            setInterval(tick, 1000);
+            setInterval(function () { drawTracks(new Date()); }, 10000);
+            setInterval(function () { computeForecast(); drawForecast(); }, 60000);
+            window.addEventListener("resize", drawForecast);
         }
 
-        // ---------- Signal chart ----------
-        var canvas = $("signalCanvas");
-        var ctx = canvas.getContext("2d");
-        var history = [];
-        function avgSignal() {
-            var act = channels.filter(function (c) { return c.type !== "idle"; });
-            if (!act.length) return null;
-            return act.reduce(function (a, c) { return a + c.signal; }, 0) / act.length;
+        var snapshot = TLE_SNAPSHOT.join("\n");
+        if (TRY_LIVE && window.fetch) {
+            var ctrl = window.AbortController ? new AbortController() : null;
+            var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 5000);
+            fetch("https://celestrak.org/NORAD/elements/gp.php?GROUP=iridium-NEXT&FORMAT=tle", ctrl ? { signal: ctrl.signal } : {})
+                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+                .then(function (t) { clearTimeout(timer); if (parseTle(t).length < 20) throw new Error("kort svar"); start(t, "CelesTrak, live"); })
+                .catch(function () { clearTimeout(timer); start(snapshot, "CelesTrak, sparad kopia"); });
+        } else {
+            start(snapshot, "CelesTrak, sparad kopia");
         }
-        function drawChart() {
-            var dpr = window.devicePixelRatio || 1;
-            var w = canvas.clientWidth, h = canvas.clientHeight;
-            if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, w, h);
-
-            var min = -120, max = -80, padL = 34, padB = 4;
-            function y(v) { return (1 - (v - min) / (max - min)) * (h - padB - 8) + 8; }
-
-            ctx.font = "10px monospace";
-            ctx.fillStyle = "#9b958a";
-            ctx.strokeStyle = "#2a2a2e";
-            ctx.lineWidth = 1;
-            [-80, -90, -100, -110, -120].forEach(function (v) {
-                ctx.beginPath(); ctx.moveTo(padL, y(v)); ctx.lineTo(w, y(v)); ctx.stroke();
-                ctx.fillText(v, 0, y(v) + 3);
-            });
-
-            if (history.length < 2) return;
-            var step = (w - padL) / 59;
-            var x0 = w - (history.length - 1) * step;
-
-            ctx.beginPath();
-            history.forEach(function (v, i) {
-                var px = x0 + i * step, py = y(v);
-                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-            });
-            ctx.strokeStyle = "#3cc4c0";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            ctx.lineTo(x0 + (history.length - 1) * step, h);
-            ctx.lineTo(x0, h);
-            ctx.closePath();
-            var g = ctx.createLinearGradient(0, 0, 0, h);
-            g.addColorStop(0, "rgba(60,196,192,.25)");
-            g.addColorStop(1, "rgba(60,196,192,0)");
-            ctx.fillStyle = g;
-            ctx.fill();
-
-            var last = history[history.length - 1];
-            ctx.fillStyle = "#f1e9da";
-            ctx.beginPath(); ctx.arc(w - 2, y(last), 3, 0, Math.PI * 2); ctx.fill();
-        }
-
-        // ---------- Resources ----------
-        var res = { cpu: 34, mem: 58, up: 41, down: 63, temp: 22 };
-        function setMeter(id, pct, text) {
-            var f = $(id);
-            f.style.width = Math.max(0, Math.min(100, pct)) + "%";
-            f.classList.toggle("hot", pct > 80);
-            $(id + "T").textContent = text;
-        }
-        function tickResources(active) {
-            res.cpu = Math.max(5, Math.min(98, 18 + active * 2.6 + rand(-6, 6)));
-            res.mem = Math.max(30, Math.min(95, res.mem + rand(-1.5, 1.5)));
-            res.up = Math.max(2, Math.min(100, active * 3.4 + rand(-5, 5)));
-            res.down = Math.max(2, Math.min(100, active * 3.9 + rand(-5, 5)));
-            res.temp = Math.max(-25, Math.min(45, res.temp + rand(-0.3, 0.3)));
-            setMeter("mCpu", res.cpu, res.cpu.toFixed(0) + " %");
-            setMeter("mMem", res.mem, (res.mem / 100 * 32).toFixed(1) + " / 32 GB");
-            setMeter("mUp", res.up, (res.up / 100 * 2.4).toFixed(2) + " / 2.4 Mbit/s");
-            setMeter("mDown", res.down, (res.down / 100 * 4.8).toFixed(2) + " / 4.8 Mbit/s");
-            setMeter("mTemp", (res.temp + 25) / 70 * 100, res.temp.toFixed(1) + " °C");
-        }
-
-        // ---------- Log ----------
-        var logList = $("logList"), logTotal = 0;
-        function log(level, msg) {
-            var d = new Date();
-            var li = document.createElement("li");
-            li.innerHTML = '<time class="mono">' + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()) + '</time><span class="lvl mono ' + level + '">' + level + '</span><span></span>';
-            li.lastChild.textContent = msg;
-            logList.insertBefore(li, logList.firstChild);
-            while (logList.children.length > 80) logList.removeChild(logList.lastChild);
-            logTotal++;
-            $("logCount").textContent = logTotal + " händelser";
-        }
-
-        // ---------- Header ----------
-        function tickHeader(active, linked) {
-            var d = new Date();
-            $("clock").textContent = pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()) + " UTC";
-            var up = Math.floor((Date.now() - startedAt) / 1000);
-            $("kUptime").textContent = Math.floor(up / 86400) + "d " + pad(Math.floor(up % 86400 / 3600)) + "h";
-            var lat = linked ? 38 + (SAT_COUNT - linked) * 4 + rand(-3, 3) : 0;
-            $("kLatency").textContent = linked ? lat.toFixed(0) : "—";
-            var a = avgSignal();
-            $("kSignal").textContent = a === null ? "—" : a.toFixed(0);
-            var dot = $("statusDot"), txt = $("statusText");
-            dot.className = "dot" + (linked === 0 ? " err" : linked < 3 || res.cpu > 85 ? " warn" : "");
-            txt.textContent = linked === 0 ? "INGEN LÄNK" : linked < 3 || res.cpu > 85 ? "BEGRÄNSAD" : "ONLINE";
-            return a;
-        }
-
-        // ---------- Boot ----------
-        log("OK", "Gateway-01 startad, " + CHANNELS + " kanaler tillgängliga");
-        log("INFO", "Antenn kalibrerad, azimut 214°, elevation 38°");
-        updateOrbits();
-        channels.forEach(function (ch, i) { if (i % 3 !== 2 && Math.random() < 0.6) startCall(ch); });
-
-        function tick() {
-            var linked = updateOrbits();
-            tickChannels();
-            var active = renderChannels();
-            tickResources(active);
-            var a = tickHeader(active, linked);
-            history.push(a === null ? -120 : a);
-            if (history.length > 60) history.shift();
-            drawChart();
-        }
-        tick();
-        setInterval(tick, 1000);
-
-        if (!reduceMotion) {
-            (function anim() { updateOrbits(); requestAnimationFrame(anim); })();
-        }
-        window.addEventListener("resize", drawChart);
     })();
     </script>
 </body>
