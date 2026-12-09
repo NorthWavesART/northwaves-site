@@ -4,13 +4,19 @@
 <meta charset="UTF-8">
 <title>Wave City – a NorthWaves open-world game</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0b0c">
 <style>
   :root { --orange:#f07a2a; --teal:#3cc4c0; --text:#f1e9da; --panel:rgba(14,15,20,.92); }
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; background:#0b0b0c; color:var(--text); overflow:hidden;
-    font-family:"Trebuchet MS","Segoe UI",system-ui,Arial,sans-serif; -webkit-user-select:none; user-select:none; touch-action:none; }
+    font-family:"Trebuchet MS","Segoe UI",system-ui,Arial,sans-serif; -webkit-user-select:none; user-select:none; touch-action:manipulation; overscroll-behavior:none; }
   canvas#gl { position:fixed; inset:0; width:100%; height:100%; display:block; }
-  canvas#c { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:crosshair; }
+  canvas#c { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:crosshair; touch-action:none; }
+  #touch .tb { touch-action:none; }
+  .card { touch-action:pan-y; -webkit-overflow-scrolling:touch; }
   .ov { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(5,6,12,.62); z-index:5; padding:16px; }
   .hide { display:none !important; }
   .card { background:var(--panel); border:1px solid #2c2e38; border-radius:14px; padding:26px 30px; max-width:560px; width:100%;
@@ -31,11 +37,23 @@
   .shoprow button { min-width:96px; margin:0; padding:8px 12px; }
   .shoprow span small { display:block; color:#8d877b; }
   h2 { margin:0 0 10px; color:var(--orange); font-style:italic; }
+  .shophead { display:flex; align-items:center; justify-content:space-between; gap:12px; } .shophead h2 { margin:0; } .shophead button { min-width:90px; margin:0; }
   #touch { position:fixed; inset:0; z-index:3; pointer-events:none; }
-  #touch .tb { position:absolute; pointer-events:auto; width:64px; height:64px; border-radius:50%; border:2px solid rgba(255,255,255,.45);
-    background:rgba(20,20,26,.45); color:#fff; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; }
-  #tFire { right:22px; bottom:96px; } #tAct { right:100px; bottom:40px; } #tHb { right:22px; bottom:18px; }
-  #tWpn { right:100px; bottom:118px; width:52px!important; height:52px!important; } #tPause { right:14px; top:150px; width:44px!important; height:44px!important; }
+  #touch .tb { position:absolute; pointer-events:auto; width:68px; height:68px; border-radius:50%; border:2px solid rgba(255,255,255,.5);
+    background:rgba(20,20,26,.5); color:#fff; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
+  #touch .tb.on { background:rgba(240,122,42,.75); border-color:#fff; }
+  #touch { --r:calc(18px + env(safe-area-inset-right, 0px)); --b:calc(14px + env(safe-area-inset-bottom, 0px)); }
+  #tFire { right:var(--r); bottom:calc(var(--b) + 78px); width:84px!important; height:84px!important; font-size:14px!important; }
+  #tHb { right:calc(var(--r) + 8px); bottom:var(--b); }
+  #tAct { right:calc(var(--r) + 96px); bottom:calc(var(--b) + 26px); }
+  #tWpn { right:calc(var(--r) + 104px); bottom:calc(var(--b) + 108px); width:54px!important; height:54px!important; }
+  #tPause { right:var(--r); top:calc(8px + env(safe-area-inset-top, 0px)); width:42px!important; height:42px!important; left:auto; }
+  body.touch #tPause { right:auto; left:calc(184px + env(safe-area-inset-left, 0px)); }
+  .tkeys, #rot { display:none; }
+  body.touch .keys { display:none; } body.touch .tkeys { display:block; text-align:left; font-size:13.5px; color:#cfc8ba; margin:14px auto 0; max-width:430px; line-height:1.55; }
+  body.touch .tkeys b { color:var(--teal); }
+  @media (orientation: portrait) { body.touch #rot { display:block; color:var(--orange); font-weight:800; margin-top:10px; } }
+  @media (max-height: 460px) { .shoprow { padding:4px 0; } .shoprow button { padding:6px 12px; } #shop .tag { margin:2px 0 4px; } .card { padding:14px 18px; } .logo { font-size:34px; } .tag { margin:6px 0 10px; font-size:13px; } button { padding:9px 16px; } }
 </style>
 </head>
 <body>
@@ -62,6 +80,13 @@
       <b>P / Esc</b><span>Pause</span>
       <b>N</b><span>Mute sound</span>
     </div>
+    <div class="tkeys">
+      <b>Left thumb</b> – drag anywhere on the left half: walk / steer<br>
+      <b>Right thumb</b> – drag to look around · <b>FIRE</b> attack · <b>ENTER</b> get in or out, use shops<br>
+      <b>In a car</b> – hold <b>GAS</b>, <b>BRAKE</b> also reverses<br>
+      <b>Tap the minimap</b> for the city map · <b>II</b> pauses
+    </div>
+    <div id="rot">Turn your phone sideways for the best view</div>
     <p class="small">Touch screens get an on-screen stick and buttons. Progress saves in this browser. <a href="index.html">Back to NorthWaves</a></p>
   </div>
 </div>
@@ -69,12 +94,12 @@
 <div id="pause" class="ov hide">
   <div class="card">
     <h2>Paused</h2>
-    <div><button class="pri" id="bResume">Resume</button><button id="bMute">Sound: on</button><button id="bQuit">Quit to title</button></div>
+    <div><button class="pri" id="bResume">Resume</button><button id="bView">View: 3D</button><button id="bMute">Sound: on</button><button id="bQuit">Quit to title</button></div>
     <p class="small">Yellow marker = story mission · A = gun shop · S = spray shop ($200 clears your wanted level) · H = safehouse (save) · + = hospital</p>
   </div>
 </div>
 
-<div id="shop" class="ov hide"><div class="card"><h2 id="shopT">Shop</h2><div id="shopB"></div><div style="margin-top:14px"><button id="bShopX">Leave</button></div></div></div>
+<div id="shop" class="ov hide"><div class="card"><div class="shophead"><h2 id="shopT">Shop</h2><button id="bShopX">Leave</button></div><div id="shopB"></div></div></div>
 
 <div id="end" class="ov hide">
   <div class="card">
@@ -522,7 +547,7 @@ function trafficManager(dt) {
   if (G.trafT <= 0) {
     G.trafT = warm ? .02 : .25;
     let n = 0; for (const c of cars) if (c.driver === 'ai') n++;
-    if (n < (V3 ? 38 : 17) && cars.length < 100) {
+    if (n < (V3 ? (MOBILE ? 24 : 38) : 17) && cars.length < 100) {
       const sp = warm ? spawnOnRoad(160, V3 ? 1500 : 1150) : V3 ? spawnOnRoad(300, 1500) : spawnOnRoad(520, 1150);
       if (sp) { const c = makeCar(pick(TRAF), sp.x, sp.y, sp.a, 'ai'); c.ai = newAI(sp); c.vx = Math.cos(sp.a) * 100; c.vy = Math.sin(sp.a) * 100; }
     }
@@ -541,7 +566,7 @@ function lotManager() {
     const d = hyp(b.cx - P.x, b.cy - P.y);
     if (!b.active && (V3 ? d < 1500 && d > 300 && !onScreen(b.cx, b.cy, 100) : d < 1150 && d > 500 && !onScreen(b.cx, b.cy, 400))) {
       b.active = true;
-      for (const sp of b.spots) { if (cars.length > 85) break; const c = makeCar(pick(['compact', 'sedan', 'sedan', 'sports', 'van', 'truck']), sp.x, sp.y, sp.a, null); c.parked = true; sp.car = c; }
+      for (const sp of b.spots) { if (cars.length > (MOBILE ? 50 : 85)) break; const c = makeCar(pick(['compact', 'sedan', 'sedan', 'sports', 'van', 'truck']), sp.x, sp.y, sp.a, null); c.parked = true; sp.car = c; }
     } else if (b.active && d > (V3 ? 1950 : 1600)) {
       b.active = false;
       for (const sp of b.spots) { if (sp.car && sp.car.parked && sp.car !== P.car) sp.car.gone = true; sp.car = null; }
@@ -655,7 +680,7 @@ function pedManager(dt) {
   if (G.pedT <= 0) {
     G.pedT = warm ? .01 : .15;
     let n = 0; for (const p of peds) if (p.kind === 'civ' && !p.dead) n++;
-    if (n < (V3 ? 56 : 30)) for (let t = 0; t < 8; t++) {
+    if (n < (V3 ? (MOBILE ? 32 : 56) : 30)) for (let t = 0; t < 8; t++) {
       const a = rand(TAU), r = warm ? rand(90, V3 ? 1400 : 1000) : V3 ? rand(300, 1450) : rand(560, 1000), x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r, tt = tileAtP(x, y);
       if ((tt === WALK || tt === PARK || tt === PLAZA) && (warm || !onScreen(x, y, V3 ? -350 : 40))) { makePed('civ', x, y); break; }
     }
@@ -759,7 +784,7 @@ function playerUpdate(dt) {
   G.prompt = '';
   if (P.car) {
     const c = P.car, inp = c.inp, vf = c.vx * Math.cos(c.a) + c.vy * Math.sin(c.a);
-    inp.thr = 0; inp.brake = 0; inp.steer = 0; inp.hb = keys.has('Space') || TS.hb;
+    inp.thr = 0; inp.brake = 0; inp.steer = 0; inp.hb = keys.has('Space');
     if (V3 && TS.on && (TS.dx || TS.dy)) {
       inp.steer = clamp(TS.dx * 1.4, -1, 1);
       if (TS.dy < -.2) inp.thr = Math.min(1, -TS.dy * 1.3); else if (TS.dy > .2) { if (vf > 25) inp.brake = 1; else inp.thr = -Math.min(1, TS.dy * 1.3); }
@@ -772,7 +797,8 @@ function playerUpdate(dt) {
       if (dn) { if (vf > 25) inp.brake = 1; else inp.thr = -1; }
       inp.steer = (rt ? 1 : 0) - (lf ? 1 : 0);
     }
-    if (c.burnT > 0) G.prompt = 'GET OUT! (E)';
+    if (TS.on) { if (TS.fire) { inp.thr = 1; inp.brake = 0; } if (TS.hb) { if (vf > 25) { inp.brake = 1; inp.thr = 0; } else { inp.thr = -1; inp.brake = 0; } } }
+    if (c.burnT > 0) G.prompt = TS.on ? 'GET OUT! (EXIT)' : 'GET OUT! (E)';
     // spray shop
     for (const s of SHOPS) if (s.k === 'spray' && hyp(s.pos.x - c.x, s.pos.y - c.y) < 40 && carSpeed(c) < 80 && G.sprayT <= 0) {
       G.sprayT = 4;
@@ -795,9 +821,11 @@ function playerUpdate(dt) {
       if (tgt) P.a = Math.atan2(tgt.y - P.y, tgt.x - P.x); else if (m > .1 && !V3) P.a = Math.atan2(my, mx);
     } else if (!V3) P.a = Math.atan2(cam.y + (mouse.y - CSSH / 2) / zoom - P.y, cam.x + (mouse.x - CSSW / 2) / zoom - P.x);
     if ((mouse.down || TS.fire) && P.cool <= 0) playerAttack();
+    if (TS.on && TS.fire && P.cur === 'fist' && P.cool > .3) for (const n of ['smg', 'shotgun', 'pistol']) if (P.own[n] && P.ammo[n] > 0 && peds.some(p => !p.dead && ((p.kind === 'cop' && stars() > 0) || (p.kind === 'gang' && p.aggro)) && hyp(p.x - P.x, p.y - P.y) < 300)) { P.cur = n; break; }
     const c = nearestCar(26), shop = nearShop();
-    if (c) G.prompt = 'E: ' + (c.driver ? 'jack ' : 'enter ') + c.spec.name;
-    else if (shop) G.prompt = 'E: ' + (shop.k === 'safe' ? 'Save game & rest' : shop.k === 'hosp' ? 'Patch up ($100)' : shop.name);
+    const kk = TS.on ? 'ENTER: ' : 'E: ';
+    if (c) G.prompt = kk + (c.driver ? 'jack ' : 'enter ') + c.spec.name;
+    else if (shop) G.prompt = kk + (shop.k === 'safe' ? 'Save game & rest' : shop.k === 'hosp' ? 'Patch up ($100)' : shop.name);
   }
   if (P.bustT > 1.8) die('BUSTED');
   // pickups
@@ -1053,6 +1081,7 @@ function setMute(on) { AU.on = on; if (AU.master) AU.master.gain.value = on ? .5
 
 // ============================================================ 3D renderer (three.js)
 let V3 = false, R3 = null;
+const MOBILE = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const cam3 = { x: P.x, y: P.y, fx: 1, fy: 0, yaw: Math.PI / 2, pitch: .32, dist: 60 };
 const raised = t => t !== ROAD && t !== SAND && t !== WATER;
 const groundH = (x, y) => raised(tileAtP(x, y)) ? 1.6 : 0;
@@ -1060,7 +1089,8 @@ function onScreen3(x, y, m) { const dx = x - cam3.x, dy = y - cam3.y, d = hyp(dx
 function init3D() {
   const THREE = window.THREE; if (!THREE) return false;
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { return false; }
+  try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: !MOBILE, powerPreference: 'high-performance' }); } catch (e) { return false; }
+  let prCap = MOBILE ? 1.5 : 2, qLevel = 0;
   renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -1230,7 +1260,7 @@ function init3D() {
   const starGeo = new THREE.BufferGeometry(); (() => { const p = []; for (let i = 0; i < 700; i++) { const a = rand(TAU), e = rand(.05, 1.5); p.push(Math.cos(a) * Math.cos(e) * 5600, Math.sin(e) * 5600, Math.sin(a) * Math.cos(e) * 5600); } starGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); })();
   const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }), starsP = new THREE.Points(starGeo, starMat); starsP.frustumCulled = false; scene.add(starsP);
   const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envKey = -99;
-  const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.castShadow = true; sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -560, right: 560, top: 560, bottom: -560, near: 10, far: 3200 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = 1.2;
   scene.add(sun); scene.add(sun.target);
   const hemi = new THREE.HemisphereLight(0xbfd8ff, 0x4a4a40, .3); scene.add(hemi);
@@ -1351,7 +1381,9 @@ function init3D() {
   const gTok = new THREE.OctahedronGeometry(6), mTok = new THREE.MeshStandardMaterial({ color: 0x3cc4c0, emissive: 0x1a8a86, roughness: .2, metalness: .6 }), mCash = new THREE.MeshStandardMaterial({ color: 0x3fae5a, emissive: 0x0f4a20, roughness: .6 }), mHp = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x991111, roughness: .4 }), mArm = new THREE.MeshStandardMaterial({ color: 0x5b8cff, emissive: 0x1a3a99, roughness: .3, metalness: .5 });
   function makePick3(k) { const m = k.kind === 'token' ? new THREE.Mesh(gTok, mTok) : k.kind === 'cash' ? new THREE.Mesh(box(7, 2, 4), mCash) : k.kind === 'health' ? new THREE.Mesh(box(7, 7, 7), mHp) : new THREE.Mesh(box(7, 8, 3), mArm); m.castShadow = true; scene.add(m); return m; }
 
-  function resize3() { renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(CSSW, CSSH, false); camera.aspect = CSSW / CSSH; camera.updateProjectionMatrix(); pMat.uniforms.scale.value = CSSH * Math.min(2, window.devicePixelRatio || 1) / (2 * Math.tan(camera.fov * Math.PI / 360)); }
+  function resize3() { const pr = Math.min(prCap, window.devicePixelRatio || 1); renderer.setPixelRatio(pr); renderer.setSize(CSSW, CSSH, false); camera.aspect = CSSW / CSSH; camera.updateProjectionMatrix(); pMat.uniforms.scale.value = CSSH * pr / (2 * Math.tan(camera.fov * Math.PI / 360)); }
+  // step the quality down when the device cannot keep up: resolution first, then shadows
+  function lowerQuality() { if (qLevel >= 5) return false; qLevel++; if (qLevel === 3) { sun.castShadow = false; } else { prCap = Math.max(.6, Math.min(prCap, window.devicePixelRatio || 1) * .8); resize3(); } return true; }
 
   function render3(dt) {
     fr++;
@@ -1418,7 +1450,7 @@ function init3D() {
     trGeo.setDrawRange(0, tn * 2); trGeo.attributes.position.needsUpdate = true;
     renderer.render(scene, camera);
   }
-  R3 = { render: render3, resize: resize3, renderer, scene, camera };
+  R3 = { render: render3, resize: resize3, lowerQuality, get q() { return qLevel; }, renderer, scene, camera };
   resize3(); return true;
 }
 
@@ -1721,7 +1753,7 @@ function drawHUD(tg) {
   if (P.car) { bar(P.car.hp, 100, '#d0d3d8'); txt(P.car.spec.name + ' ' + Math.round(carSpeed(P.car) * .28) + ' km/h', rx, y + 6, 14, '#f1e9da', 'right'); }
   else txt(WEAP[P.cur].name + (P.cur === 'fist' ? '' : '  ' + P.ammo[P.cur]), rx, y + 6, 16, '#f1e9da', 'right');
   // objective
-  const m = G.mission; let by = UH - (TS.on ? 190 : 34);
+  const m = G.mission; let by = UH - (TS.on ? Math.min(190, UH * .34) : 34);
   if (m) {
     const s = m.steps[m.si], t = typeof s.text === 'function' ? s.text() : s.text;
     txt(t, UW / 2, by, 19, '#f2c94c', 'center');
@@ -1748,6 +1780,11 @@ function drawHUD(tg) {
     }
   }
   if (V3 && !P.car && G.mode === 'play' && P.cur !== 'fist') { ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(UW / 2 - 11, UH / 2); ctx.lineTo(UW / 2 - 4, UH / 2); ctx.moveTo(UW / 2 + 4, UH / 2); ctx.lineTo(UW / 2 + 11, UH / 2); ctx.moveTo(UW / 2, UH / 2 - 11); ctx.lineTo(UW / 2, UH / 2 - 4); ctx.moveTo(UW / 2, UH / 2 + 4); ctx.lineTo(UW / 2, UH / 2 + 11); ctx.stroke(); }
+  if (TS.on && G.mode === 'play' && !G.showMap) { // virtual stick
+    const on = TS.id >= 0, bx = (on ? TS.ox : 96) / UI, by2 = (on ? TS.oy : CSSH - 96) / UI, R = 50 / UI;
+    ctx.globalAlpha = on ? .55 : .22; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx, by2, R, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx + TS.dx * R, by2 + TS.dy * R, R * .42, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+  }
   // banner
   if (G.banner) {
     const b = G.banner, a = clamp(Math.min(b.t * 3, (4 - b.t) * 2), 0, 1); ctx.globalAlpha = a;
@@ -1775,7 +1812,7 @@ const lockPtr = () => { if (V3 && !TS.on && G.mode !== 'title' && !G.paused && d
 const unlockPtr = () => { if (document.pointerLockElement === cv) document.exitPointerLock(); };
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== cv && V3 && G.mode !== 'title' && !G.paused) { lockLostAt = performance.now(); setPause(true); } });
 function setPause(on) { if (G.mode === 'title' || G.shop || !$('end').classList.contains('hide')) return; G.paused = on; $('pause').classList.toggle('hide', !on); keys.clear(); mouse.down = false; if (on) unlockPtr(); else lockPtr(); }
-function setView(v3) { V3 = v3 && !!R3; $('gl').style.display = V3 ? 'block' : 'none'; cv.style.cursor = V3 ? 'default' : 'crosshair'; if (!V3) unlockPtr(); cam.x = P.x; cam.y = P.y; }
+function setView(v3) { V3 = v3 && !!R3; $('bView').textContent = 'View: ' + (V3 ? '3D' : 'classic'); $('bView').disabled = !R3; $('gl').style.display = V3 ? 'block' : 'none'; cv.style.cursor = V3 ? 'default' : 'crosshair'; if (!V3) unlockPtr(); cam.x = P.x; cam.y = P.y; }
 window.addEventListener('keydown', e => {
   if (e.repeat) { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); return; }
   if (G.mode === 'title') return;
@@ -1802,18 +1839,31 @@ window.addEventListener('mouseup', () => { mouse.down = false; });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { if (G.mode === 'play' && !G.paused) switchWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 // touch
-function touchOn() { if (!TS.on) { TS.on = true; $('touch').classList.remove('hide'); unlockPtr(); } }
-cv.addEventListener('touchstart', e => { touchOn(); e.preventDefault(); for (const t of e.changedTouches) { if (TS.id < 0 && t.clientX < CSSW * .55) { TS.id = t.identifier; TS.ox = t.clientX; TS.oy = t.clientY; TS.dx = TS.dy = 0; } else if (TS.lid < 0 && t.clientX >= CSSW * .55) { TS.lid = t.identifier; TS.lx = t.clientX; } } }, { passive: false });
-cv.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === TS.id) { const dx = (t.clientX - TS.ox) / 50, dy = (t.clientY - TS.oy) / 50, m = hyp(dx, dy); if (m < .15) { TS.dx = TS.dy = 0; } else { const k = Math.min(1, m) / m; TS.dx = dx * k; TS.dy = dy * k; } } else if (t.identifier === TS.lid) { if (V3 && !P.car && G.mode === 'play' && !G.paused) P.a = wrap(P.a + (t.clientX - TS.lx) * .008); TS.lx = t.clientX; } }, { passive: false });
+function touchOn() { if (!TS.on) { TS.on = true; $('touch').classList.remove('hide'); document.body.classList.add('touch'); unlockPtr(); } }
+let tuiKey = '';
+function touchUI() { // relabel buttons for on-foot / in-car
+  if (!TS.on) return; const car = !!P.car, k = car + '|' + G.mode + '|' + (G.paused || G.showMap); if (k === tuiKey) return; tuiKey = k;
+  const play = G.mode === 'play' && !G.paused;
+  $('touch').style.display = G.mode === 'title' ? 'none' : '';
+  $('tFire').textContent = car ? 'GAS' : 'FIRE'; $('tAct').textContent = car ? 'EXIT' : 'ENTER';
+  $('tHb').style.display = car && play ? '' : 'none'; $('tWpn').style.display = !car && play ? '' : 'none';
+  $('tFire').style.display = $('tAct').style.display = play ? '' : 'none';
+  if (!play) { TS.fire = TS.hb = false; $('tFire').classList.remove('on'); $('tHb').classList.remove('on'); }
+}
+cv.addEventListener('touchstart', e => { touchOn(); if (e.cancelable) e.preventDefault();
+  if (G.mode === 'play' && !G.paused) { const t0 = e.changedTouches[0]; if (G.showMap) { G.showMap = false; return; } if (t0.clientX < 180 * UI && t0.clientY < 180 * UI) { G.showMap = true; return; } }
+  for (const t of e.changedTouches) { if (TS.id < 0 && t.clientX < CSSW * .55) { TS.id = t.identifier; TS.ox = t.clientX; TS.oy = t.clientY; TS.dx = TS.dy = 0; } else if (TS.lid < 0 && t.clientX >= CSSW * .55) { TS.lid = t.identifier; TS.lx = t.clientX; } } }, { passive: false });
+cv.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === TS.id) { const dx = (t.clientX - TS.ox) / 50, dy = (t.clientY - TS.oy) / 50, m = hyp(dx, dy); if (m < .15) { TS.dx = TS.dy = 0; } else { const k = Math.min(1, m) / m; TS.dx = dx * k; TS.dy = dy * k; } } else if (t.identifier === TS.lid) { if (V3 && !P.car && G.mode === 'play' && !G.paused) P.a = wrap(P.a + (t.clientX - TS.lx) * .008); TS.lx = t.clientX; } }, { passive: false });
 const tEnd = e => { for (const t of e.changedTouches) { if (t.identifier === TS.id) { TS.id = -1; TS.dx = TS.dy = 0; } if (t.identifier === TS.lid) TS.lid = -1; } };
 cv.addEventListener('touchend', tEnd); cv.addEventListener('touchcancel', tEnd);
-const hold = (id, on, off) => { const el = $(id); el.addEventListener('touchstart', e => { e.preventDefault(); on(); }, { passive: false }); if (off) { el.addEventListener('touchend', e => { e.preventDefault(); off(); }); el.addEventListener('touchcancel', off); } };
+const hold = (id, on, off) => { const el = $(id); el.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); if (off) el.classList.add('on'); on(); }, { passive: false }); if (off) { const up = e => { if (e.cancelable) e.preventDefault(); el.classList.remove('on'); off(); }; el.addEventListener('touchend', up); el.addEventListener('touchcancel', up); } };
 hold('tFire', () => { TS.fire = true; }, () => { TS.fire = false; }); hold('tHb', () => { TS.hb = true; }, () => { TS.hb = false; });
 hold('tAct', action); hold('tWpn', () => switchWeapon(1)); hold('tPause', () => setPause(true));
 
 function begin(saveData) {
   initAudio(); newWorld(saveData); G.mode = 'play'; G.paused = false;
   $('title').classList.add('hide'); cam3.yaw = P.a; lockPtr();
+  if (MOBILE) { touchOn(); G.qT = 0; G.ema = .016; try { const el = document.documentElement, r = el.requestFullscreen && el.requestFullscreen(); if (r && r.then) r.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {}); } catch (e) { /* fullscreen not available */ } }
   if (!saveData) G.brief = { text: 'Welcome to Wave City. Walk into the yellow marker to take your first job. Press M for the map.', t: 9 };
   else note('Welcome back.');
 }
@@ -1822,17 +1872,23 @@ $('bNew').addEventListener('click', () => begin(null));
 $('bCont').addEventListener('click', () => { const s = loadSave(); if (s) begin(s); });
 $('bResume').addEventListener('click', () => { initAudio(); setPause(false); });
 $('bMute').addEventListener('click', () => setMute(!AU.on));
+$('bView').addEventListener('click', () => { setView(!V3); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && !G.paused) setPause(true); });
 $('bQuit').addEventListener('click', () => { unlockPtr(); $('pause').classList.add('hide'); G.paused = false; if (G.mission) endMission(G.mission); newWorld(null); G.mode = 'title'; refreshTitle(); $('title').classList.remove('hide'); });
 $('bShopX').addEventListener('click', closeShop);
 $('bEnd').addEventListener('click', () => { $('end').classList.add('hide'); G.paused = false; lockPtr(); });
 refreshTitle(); resetPickups();
+if (MOBILE) document.body.classList.add('touch');
 try { if (init3D()) setView(true); else setView(false); } catch (e) { console.warn('3D view unavailable, using top-down view:', e); R3 = null; setView(false); }
 
 let last = 0;
 function frame(ts) {
   const dt = Math.min(.033, Math.max(0, (ts - last) / 1000)); last = ts; G.fdt = dt;
   if (!G.paused && dt > 0) update(dt);
-  render();
+  render(); touchUI();
+  // adaptive quality: if the 3D view stays under ~24 fps for a couple of seconds, lower it a step
+  if (V3 && !G.paused && G.mode === 'play' && !document.hidden && !window.WC_NOADAPT) { const raw = Math.min(.25, (ts - (G.lastTs || ts)) / 1000); G.ema = (G.ema || .016) * .95 + raw * .05; G.qT = (G.qT || 0) + raw; if (G.qT > 2.5) { G.qT = 0; if (G.ema > .042) { if (R3.lowerQuality()) G.ema = .02; else if (MOBILE && G.ema > .07) { setView(false); note('Switched to classic view for speed'); } } } }
+  G.lastTs = ts;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
