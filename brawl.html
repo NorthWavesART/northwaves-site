@@ -651,6 +651,7 @@ function markerWash(x,col,w,h){
   for(let i=0;i<40;i++){ x.strokeStyle=Math.random()<.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.07)'; x.lineWidth=10+Math.random()*16; x.lineCap='round';
     const y=Math.random()*h, x0=Math.random()*w*.5; x.beginPath(); x.moveTo(x0,y); x.lineTo(x0+40+Math.random()*w*.6,y+(Math.random()-.5)*8); x.stroke(); }
 }
+function refreshRoster(){ buildRoster(); if(G.sel&&G.sel.c1) for(const el of document.querySelectorAll('.fc')) el.classList.toggle('p1',el.dataset.id===G.sel.c1.id); }
 function buildRoster(){
   const r=$('roster'); r.innerHTML='';
   for(const ch of CHARS){
@@ -659,6 +660,8 @@ function buildRoster(){
     d.insertAdjacentHTML('beforeend',`<div class="nm" style="color:${ch.col}">${ch.name}</div><div class="tt">${ch.title}</div><div class="ds">${ch.desc}</div>`);
     d.onclick=()=>pick(ch); r.appendChild(d);
     const x=c.getContext('2d'); if(ch.wash) markerWash(x,ch.wash,260,300); else { const g=x.createLinearGradient(0,0,0,300); g.addColorStop(0,'#2a1c30'); g.addColorStop(1,'#c4543a'); x.fillStyle=g; x.fillRect(0,0,260,300); }
+    if(ch.style==='creature' && sprReady(ch)){ const im=IMG[ch.id].idle, d=SPR[ch.id].idle, h=268, w=d[0]*h/d[1];
+      x.save(); x.shadowColor='rgba(0,0,0,.55)'; x.shadowBlur=18; x.shadowOffsetY=8; x.drawImage(im,130-w/2,292-h,w,h); x.restore(); continue; }
     x.save(); x.scale(1.1,1.1); drawFighter(x,{x:116,y:0,face:1,ch,pose:{...POSES.idle,rot:0},t:0,state:'idle',flash:0,inv:0},262); x.restore();
   }
 }
@@ -708,7 +711,57 @@ let INK='#0b0b0c';
 function limb(c,pts,w,col){ c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]);
   c.strokeStyle=INK; c.lineWidth=w+(INK==='#0b0b0c'?5:8); c.stroke(); c.strokeStyle=col; c.lineWidth=w; c.stroke(); }
 function circ(c,x,y,r,col){ c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=col; c.fill(); c.lineWidth=INK==='#0b0b0c'?3:4; c.strokeStyle=INK; c.stroke(); }
+// ---------- photo sprites (creature fighters) ----------
+// [width, height, foot anchor x] of each cut-out, in sprite pixels
+const SPR={gully:{idle:[289,440,133],atk:[327,316,124],hit:[291,341,121]},pinch:{idle:[315,440,157],atk:[377,312,70],hit:[346,438,143]},
+  molar:{idle:[314,440,113],atk:[368,415,144],hit:[390,364,197]},loop:{idle:[300,440,142],atk:[330,374,149],hit:[346,416,153]},
+  tusk:{idle:[232,440,100],atk:[334,419,116],hit:[321,417,141]}};
+const IMG={}; let sprLeft=0;
+for(const n in SPR){ IMG[n]={}; for(const pz in SPR[n]){ const im=new Image(); sprLeft++;
+  im.onload=()=>{ im.ok=true; if(--sprLeft===0 && !$('select').classList.contains('hide')) refreshRoster(); };
+  im.onerror=()=>{ sprLeft--; }; im.src=`assets/brawl/${n}_${pz}.webp`; IMG[n][pz]=im; } }
+function sprReady(ch){ const s=IMG[ch.id]; return s && s.idle.ok && s.atk.ok && s.hit.ok; }
+function sprTarget(f){
+  // [pose, rotation deg (+ = lean forward), scaleX, scaleY, lift px]
+  const sn=Math.sin((f.t||0)*0.09);
+  switch(f.state){
+    case 'walk': return ['idle',Math.sin(f.walkPh)*5,1,1,Math.abs(Math.sin(f.walkPh))*7];
+    case 'crouch': case 'land': case 'getup': return ['idle',4,1.1,0.74,0];
+    case 'jump': return ['idle',f.vy>0?-6:10,0.95,1.04,0];
+    case 'block': return ['idle',-10,0.95,f.cblock?0.74:0.98,0];
+    case 'attack': { const m=f.move, ph=f.phase(), n=f.moveName;
+      if(ph==='s') return ['idle',-9,0.96,m.crouch?0.76:1,0];
+      if(n==='upper') return ['atk',-38,1,1,0];
+      if(n==='air') return ['atk',24,1,1,0];
+      if(n==='dash') return ['atk',12,1.08,0.96,0];
+      if(m.crouch) return ['atk',6,1.12,0.68,0];
+      return ['atk',0,1,1,0]; }
+    case 'hit': return f.juggle?['hit',-30,1,1,0]:['hit',-4,1,1,0];
+    case 'down': return ['hit',-84,1,1,22];
+    case 'ko': return f.y>0?['hit',-45,1,1,0]:['hit',-84,1,1,22];
+    case 'win': return ['idle',0,1.04,1.04+Math.abs(sn)*0.05,Math.abs(sn)*10];
+    default: return ['idle',0,1,1+sn*0.018,0];
+  }
+}
+function drawSprite(c,f,gy){
+  const ch=f.ch, tg=sprTarget(f), k=f.state==='attack'?0.5:0.3;
+  const sp=f.spr||(f.spr={rot:tg[1],sx:tg[2],sy:tg[3],dy:tg[4]});
+  sp.rot+=(tg[1]-sp.rot)*k; sp.sx+=(tg[2]-sp.sx)*k; sp.sy+=(tg[3]-sp.sy)*k; sp.dy+=(tg[4]-sp.dy)*k;
+  const im=IMG[ch.id][tg[0]], d=SPR[ch.id][tg[0]], u=190*ch.sc/440;
+  c.save(); c.globalAlpha=0.38*Math.max(0.25,1-f.y/300); c.fillStyle='#000';
+  c.beginPath(); c.ellipse(f.x,gy+3,46*ch.sc*(1-Math.min(.5,f.y/400)),9,0,0,Math.PI*2); c.fill(); c.restore();
+  const body=(alpha,off)=>{
+    c.save(); c.translate(f.x-off*f.face,gy-f.y-sp.dy); c.scale(f.face,1); c.rotate(rad(sp.rot)); c.scale(sp.sx,sp.sy);
+    if(f.state==='getup' && (f.t>>2)%2) alpha*=0.5;
+    c.globalAlpha=alpha; c.drawImage(im,-d[2]*u,-d[1]*u,d[0]*u,d[1]*u);
+    if(f.flash>0){ c.globalCompositeOperation='lighter'; c.globalAlpha=0.55; c.drawImage(im,-d[2]*u,-d[1]*u,d[0]*u,d[1]*u); }
+    c.restore();
+  };
+  if(f.state==='attack' && f.phase()==='act'){ body(0.18,34); body(0.3,18); }
+  c.save(); c.shadowColor=ch.col; c.shadowBlur=(f.state==='attack'?22:12)*(VS||1); body(1,0); c.restore();
+}
 function drawFighter(c,f,gy){
+  if(f.ch.style==='creature' && sprReady(f.ch)){ drawSprite(c,f,gy); return; }
   const ch=f.ch, P=f.pose, sc=ch.sc, fl=f.flash>0;
   const col=k=>fl?'#ffffff':k, cr=ch.style==='creature', WH='#fbf8f2';
   INK = cr ? (fl?'#ffffff':ch.col) : '#0b0b0c';
