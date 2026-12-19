@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0b0c">
+<link rel="manifest" href="brawl.webmanifest">
+<link rel="apple-touch-icon" href="assets/brawl/icon-192.png">
 <style>
   :root { --orange:#f07a2a; --teal:#3cc4c0; --text:#f1e9da; --panel:rgba(14,15,20,.93); }
   * { box-sizing:border-box; }
@@ -64,6 +66,28 @@
   #rot { display:none; }
   body.touch.portrait #rot { display:block; color:var(--orange); font-weight:800; margin-top:10px; }
   a { color:var(--teal); }
+  html, body { -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+  #dpad, .tb { opacity:.88; }
+  body.nokb #b2p { display:none; }
+  /* phones held sideways: short screens */
+  @media (max-height:520px) {
+    .card { padding:12px 18px; }
+    .logo { font-size:44px; }
+    .tag { margin:6px 0 8px; font-size:13px; }
+    button { padding:8px 14px; min-width:120px; margin:3px; }
+    .seg { margin:4px 0 2px; } .seg button { padding:6px 10px; min-width:70px; }
+    h2 { font-size:18px; margin-bottom:8px; }
+    .small { margin-top:6px; }
+    #roster { gap:6px; margin:2px 0 6px; }
+    .fc { padding:4px 4px 6px; border-radius:9px; }
+    .fc canvas { height:22vh; width:auto; margin:0 auto; }
+    .fc .nm { font-size:15px; } .fc .tt, .fc .ds { display:none; }
+    #dpad { width:118px; height:118px; }
+    #dpad .knob { width:46px; height:46px; margin:-23px 0 0 -23px; }
+    #tbtns { grid-template-columns:repeat(2,56px); gap:8px; }
+    .tb { width:56px; height:56px; font-size:15px; } .tb.sup { font-size:10px; }
+    #topbtns button { width:32px; height:32px; font-size:13px; }
+  }
 </style>
 </head>
 <body>
@@ -147,6 +171,8 @@ const W=960, H=540, GY=474, WALL_L=40, WALL_R=920, GRAV=0.82;
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 if(isTouch) document.body.classList.add('touch');
+if(isTouch && matchMedia('(hover: none)').matches) document.body.classList.add('nokb');
+addEventListener('contextmenu',e=>{ if(isTouch) e.preventDefault(); });
 const $=id=>document.getElementById(id);
 
 const CHARS=[
@@ -520,12 +546,12 @@ const KM=[
   {l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],p:['KeyF'],k:['KeyG'],s:['KeyH'],x:['KeyT']},
   {l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],p:['KeyK','Numpad1'],k:['KeyL','Numpad2'],s:['Semicolon','Numpad3'],x:['KeyO','Numpad0']},
 ];
-const touchIn=blankInp();
+const touchIn=blankInp(), touchTap={};
 function readInput(i){
   const o=blankInp();
   const maps = G.mode==='1p' ? (i===0?KM:[]) : [KM[i]];
   for(const m of maps) for(const b in m) if(m[b].some(c=>keys[c])) o[b]=1;
-  if(i===0) for(const b in touchIn) if(touchIn[b]) o[b]=1;
+  if(i===0){ for(const b in touchIn) if(touchIn[b]) o[b]=1; for(const b in touchTap){ o[b]=1; delete touchTap[b]; } }
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
   const list=[]; for(const p of pads) if(p) list.push(p);
   const pad = G.mode==='1p' ? (i===0?list[0]:null) : list[i];
@@ -563,7 +589,7 @@ addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; for(const b in
   pad.addEventListener('pointercancel',e=>{ if(e.pointerId===pid) clear(); });
   for(const b of document.querySelectorAll('.tb')){
     const k=b.dataset.b;
-    const on=e=>{ e.preventDefault(); initAudio(); b.setPointerCapture(e.pointerId); touchIn[k]=1; b.classList.add('on'); };
+    const on=e=>{ e.preventDefault(); initAudio(); b.setPointerCapture(e.pointerId); touchIn[k]=1; touchTap[k]=1; b.classList.add('on'); if(navigator.vibrate) try{ navigator.vibrate(8); }catch(_){} };
     const off=()=>{ touchIn[k]=0; b.classList.remove('on'); };
     b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off);
   }
@@ -625,6 +651,12 @@ function demo(){
 const OVS=['title','help','select','pause','over'];
 function show(id){ for(const o of OVS) $(o).classList.toggle('hide',o!==id); }
 function hideAll(){ for(const o of OVS) $(o).classList.add('hide'); }
+function goFull(){
+  if(!isTouch || document.fullscreenElement || document.webkitFullscreenElement) return;
+  const el=document.documentElement;
+  try{ const r = el.requestFullscreen ? el.requestFullscreen({navigationUI:'hide'}) : (el.webkitRequestFullscreen && el.webkitRequestFullscreen());
+    Promise.resolve(r).then(()=>{ if(screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape'); }).catch(()=>{}); }catch(e){}
+}
 function beginFight(c1,c2){
   G.scene='fight'; G.last=[c1,c2,G.sel.mode]; hideAll();
   $('pauseBtn').classList.remove('hide');
@@ -666,7 +698,7 @@ function buildRoster(){
   }
 }
 
-$('b1p').onclick=()=>{ initAudio(); openSelect('1p'); };
+$('b1p').onclick=()=>{ initAudio(); goFull(); openSelect('1p'); };
 $('b2p').onclick=()=>{ initAudio(); openSelect('2p'); };
 $('bHelp').onclick=()=>show('help'); $('bHelpBack').onclick=()=>show('title');
 for(const b of $('diff').querySelectorAll('button')) b.onclick=()=>{ G.lvl=+b.dataset.l; for(const o of $('diff').children) o.classList.toggle('on',o===b); };
@@ -1024,7 +1056,8 @@ function resize(){
   cv.width=Math.round(W*s*dpr); cv.height=Math.round(H*s*dpr); VS=s*dpr;
   document.body.classList.toggle('portrait',h>w);
 }
-addEventListener('resize',resize); resize();
+addEventListener('resize',resize); addEventListener('orientationchange',()=>setTimeout(resize,200)); resize();
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && G.scene==='fight' && !G.paused && G.phase!=='over') togglePause(); });
 let acc=0, last=performance.now();
 function frame(now){
   acc+=Math.min(100,now-last); last=now;
