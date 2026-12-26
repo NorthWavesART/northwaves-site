@@ -94,13 +94,14 @@ def build_ped(name='ped'):
         if bottom == 'skirt':
             loft(mb, [(1.05, wa, wa * 0.72), (0.96, hw + 0.012, hw * 0.74), (0.80, hw + 0.035, hw * 0.80), (0.60, hw + 0.060, hw * 0.88)], 'pants', e=2.05, n=24)
         else:
-            loft(mb, [(1.05, wa, wa * 0.70), (0.97, hw, hw * 0.70), (0.90, hw, hw * 0.68), (0.84, hw * 0.80, hw * 0.60)], 'pants', e=2.08, n=24, dome=(False, True))
+            gd = 0.030 if fem else 0.014                                                       # seat depth, behind the hip line
+            loft(mb, [(1.05, wa, wa * 0.70), (0.99, hw * 0.97, hw * 0.70, 0, -gd * 0.3), (0.93, hw, hw * 0.72, 0, -gd), (0.88, hw * 0.97, hw * 0.70, 0, -gd * 0.8), (0.84, hw * 0.80, hw * 0.60, 0, -gd * 0.3)], 'pants', e=2.05, n=24, dome=(False, True))
         loft(mb, [(1.062, wa + 0.004, wa * 0.72 + 0.004), (1.030, wa + 0.005, wa * 0.72 + 0.005)], 'belt', e=2.08, n=24, sub=1)
         mb.box(-0.022, wa * 0.72, 1.032, 0.022, wa * 0.72 + 0.012, 1.060, 'rim')          # buckle
 
     def torso(mb):
         bust = 0.022 if fem else 0.006
-        r = [(1.02, wa + jk, wa * 0.70 + jk), (1.12, wa * 0.98 + jk, wa * 0.69 + jk), (1.25, (wa + sh) * 0.5 + jk, ch * 0.92 + jk, 0, bust * 0.4),
+        r = [(1.02, wa + jk, wa * 0.70 + jk), (1.12, wa * 0.98 + jk, wa * 0.69 + jk), (1.22, (wa * 1.3 + sh * 0.7) * 0.5 + jk, ch * 0.90 + jk, 0, bust * 0.3),
              (1.34, sh * 0.97 + jk, ch + jk, 0, bust), (1.41, sh + jk, ch * 0.92 + jk, 0, bust * 0.3), (1.455, sh * 0.90 + jk, ch * 0.78 + jk),
              (1.490, sh * 0.60 + jk * 0.5, ch * 0.64), (1.515, 0.080, 0.070), (1.535, 0.058, 0.058)]
         if top == 'jacket':
@@ -165,12 +166,12 @@ def build_ped(name='ped'):
     for side, sx in (('l', -1), ('r', 1)):
         x = sx * SH_X; sleeve = 'shirt'; fore_mat = 'skin' if top == 'tee' else 'shirt'
         def arm(mb):
-            mb.sphere((x - sx * 0.006, 0, SH_Z - 0.004), ar * 1.10 + jk * 0.5, ar * 1.10 + jk * 0.5, ar * 1.05, 20, 12, sleeve)
+            xi = x - sx * 0.012; a0 = ar + jk * 0.5                      # shoulder leans in and is capped by a rounded deltoid
             if top == 'tee':
-                loft(mb, [(SH_Z, ar * 1.12, ar * 1.12, x), (1.27, ar * 1.10, ar * 1.10, x)], 'shirt', n=18)
-                loft(mb, [(1.29, ar * 0.92, ar * 0.95, x), (EL_Z - 0.01, ar * 0.80, ar * 0.82, x)], 'skin', n=18, dome=(False, True))
+                loft(mb, [(SH_Z + 0.005, ar * 0.98, ar * 1.04, xi), (1.385, ar * 1.20, ar * 1.16, x - sx * 0.004), (1.32, ar * 1.12, ar * 1.10, x), (1.27, ar * 1.08, ar * 1.08, x)], 'shirt', n=18, dome=(True, False))
+                loft(mb, [(1.29, ar * 0.94, ar * 0.97, x), (1.23, ar * 0.97, ar * 1.02, x, 0.004), (EL_Z - 0.01, ar * 0.78, ar * 0.80, x)], 'skin', n=18, dome=(False, True))
             else:
-                loft(mb, [(SH_Z, ar * 1.10 + jk * 0.5, ar * 1.10 + jk * 0.5, x), (1.28, ar + jk * 0.5, ar * 1.02 + jk * 0.5, x), (EL_Z - 0.01, ar * 0.86 + jk * 0.5, ar * 0.88 + jk * 0.5, x)], 'shirt', n=18)
+                loft(mb, [(SH_Z + 0.005, a0 * 0.98, a0 * 1.04, xi), (1.385, a0 * 1.20, a0 * 1.16, x - sx * 0.004), (1.31, a0 * 1.06, a0 * 1.06, x), (1.23, a0 * 1.02, a0 * 1.06, x, 0.004), (EL_Z - 0.01, a0 * 0.84, a0 * 0.86, x)], 'shirt', n=18, dome=(True, False))
         def fore(mb):
             e0 = ar * 0.84 + (jk * 0.5 if fore_mat == 'shirt' else 0)
             mb.sphere((x, 0, EL_Z), e0, e0, e0, 18, 10, fore_mat)
@@ -189,12 +190,12 @@ def build_ped(name='ped'):
         shin_mat = 'pants' if bottom == 'pants' else 'skin'
         def leg(mb):
             rr = thr * (0.86 if bottom == 'skirt' else 1.0)
-            mb.sphere((hx, 0, HIP_Z - 0.02), rr, rr * 1.04, rr, 20, 10, thigh_mat)
+            mb.sphere((hx, 0, HIP_Z - 0.02), rr, rr * 1.04, rr, 20, 10, thigh_mat); gb = -(0.016 if fem else 0.006)                # gb: thigh sits back under the seat
             if bottom == 'shorts':
-                loft(mb, [(HIP_Z - 0.02, rr, rr * 1.04, hx), (0.60, rr * 0.86, rr * 0.90, hx)], 'pants', n=20)
+                loft(mb, [(HIP_Z - 0.02, rr, rr * 1.06, hx, gb), (0.78, rr * 0.99, rr * 1.04, hx, gb * 0.6), (0.60, rr * 0.84, rr * 0.88, hx)], 'pants', n=20)
                 loft(mb, [(0.62, rr * 0.74, rr * 0.78, hx), (KNEE_Z - 0.01, rr * 0.66, rr * 0.70, hx)], 'skin', n=20)
             else:
-                loft(mb, [(HIP_Z - 0.02, rr, rr * 1.04, hx), (0.72, rr * 0.86, rr * 0.92, hx), (KNEE_Z - 0.01, rr * 0.66, rr * 0.70, hx)], thigh_mat, n=20)
+                loft(mb, [(HIP_Z - 0.02, rr, rr * 1.06, hx, gb), (0.80, rr * 0.99, rr * 1.04, hx, gb * 0.6), (0.66, rr * 0.83, rr * 0.88, hx), (KNEE_Z - 0.01, rr * 0.64, rr * 0.68, hx)], thigh_mat, n=20)
         def shin(mb):
             k = thr * (0.56 if shin_mat == 'skin' else 0.66)
             mb.sphere((hx, 0.004, KNEE_Z), k * 1.02, k * 1.08, k * 1.05, 18, 10, shin_mat)
