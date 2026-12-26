@@ -39,6 +39,12 @@ def define_all():
     defmat('cap', '#10131c', 0.0, 0.3)
     defmat('vest', '#1c1e26', 0.0, 0.25)
     defmat('eye', '#16130f', 0.0, 0.6)
+    defmat('eye_white', '#e9e6e0', 0.0, 0.75)
+    defmat('iris', '#4a3423', 0.0, 0.8)
+    defmat('lips', '#a8605a', 0.0, 0.45)
+    defmat('sole', '#d8d4cc', 0.0, 0.3)
+    defmat('belt', '#1b1512', 0.0, 0.4)
+    defmat('shirt_in', '#e6e4de', 0.0, 0.2)
     # ---- props
     defmat('red', '#5a1010', 0.0, 0.8, emis=(1.0, 0.12, 0.08), flags=['emissive'])
     defmat('yellow', '#5a4a10', 0.0, 0.8, emis=(1.0, 0.78, 0.10), flags=['emissive'])

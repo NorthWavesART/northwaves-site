@@ -46,8 +46,8 @@ namespace WaveCity.Sim
             var L = W.L;
             MISSIONS.Add(new MissionDef
             {
-                name = "First Shift", who = "Mags", at = "safeM", reward = 500,
-                intro = "New in Wave City and already broke. Mags runs a garage up in Old Harbor and she pays for wheels. Any wheels.",
+                name = "Last Call", who = "Mags", at = "clubM", reward = 500,
+                intro = "Another night dancing at Club Tide, and the tips still don't cover rent. One of the regulars, Mags, runs a garage up in Old Harbor and she pays for wheels. Any wheels.",
                 build = m =>
                 {
                     var g = Goto(L["garage"], 60, "Drive it to Mags' garage in Old Harbor"); g.car = true; g.stop = true;

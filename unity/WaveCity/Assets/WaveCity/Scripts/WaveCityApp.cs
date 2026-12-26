@@ -16,7 +16,9 @@ namespace WaveCity
         readonly Dictionary<Car, CarView> carViews = new Dictionary<Car, CarView>();
         readonly Dictionary<Ped, PedView> pedViews = new Dictionary<Ped, PedView>();
         readonly Dictionary<string, Stack<CarView>> carPool = new Dictionary<string, Stack<CarView>>();
-        readonly Stack<PedView> pedPool = new Stack<PedView>();
+        readonly Dictionary<string, Stack<PedView>> pedPools = new Dictionary<string, Stack<PedView>>();
+        void PoolPed(PedView v) { v.go.SetActive(false); Stack<PedView> st; if (!pedPools.TryGetValue(v.model, out st)) pedPools[v.model] = st = new Stack<PedView>(); st.Push(v); }
+        PedView TakePed(string model) { Stack<PedView> st; return pedPools.TryGetValue(model, out st) && st.Count > 0 ? st.Pop() : new PedView(dyn, model); }
         readonly List<Car> goneCars = new List<Car>(); readonly List<Ped> gonePeds = new List<Ped>();
         List<Car> carsRef; PedView playerView; bool ready, lowSpec;
 
@@ -58,7 +60,7 @@ namespace WaveCity
             fx = new WorldFx(dyn, w, g);
             hud = new Hud(g, input);
             sfx = new Sfx(cam.gameObject);
-            playerView = new PedView(dyn);
+            playerView = new PedView(dyn, "ped_hero");
 
             hud.onNew = () => StartGame(false);
             hud.onContinue = () => StartGame(true);
@@ -164,7 +166,7 @@ namespace WaveCity
             if (carsRef != g.cars)
             { // a new world was started: drop every view
                 foreach (var kv in carViews) ReleaseCar(kv.Value); carViews.Clear();
-                foreach (var kv in pedViews) { kv.Value.go.SetActive(false); pedPool.Push(kv.Value); } pedViews.Clear();
+                foreach (var kv in pedViews) PoolPed(kv.Value); pedViews.Clear();
                 carsRef = g.cars;
             }
             goneCars.Clear();
@@ -181,16 +183,16 @@ namespace WaveCity
             }
             gonePeds.Clear();
             foreach (var kv in pedViews) if (kv.Key.gone) gonePeds.Add(kv.Key);
-            foreach (var q in gonePeds) { pedViews[q].go.SetActive(false); pedPool.Push(pedViews[q]); pedViews.Remove(q); }
+            foreach (var q in gonePeds) { PoolPed(pedViews[q]); pedViews.Remove(q); }
             int st = g.Stars;
             foreach (var q in g.peds)
             {
                 PedView v; bool has = pedViews.TryGetValue(q, out v);
                 var p = Geo.Pos(q.x, q.y); bool vis = (p - cp).sqrMagnitude < pedR * pedR;
-                if (!vis) { if (has) { v.go.SetActive(false); pedPool.Push(v); pedViews.Remove(q); } continue; }
+                if (!vis) { if (has) { PoolPed(v); pedViews.Remove(q); } continue; }
                 bool isNew = !has;
-                if (!has) { v = pedPool.Count > 0 ? pedPool.Pop() : new PedView(dyn); v.go.SetActive(true); pedViews[q] = v; }
                 bool cop = q.kind == PedKind.Cop;
+                if (!has) { v = TakePed(PedView.ModelFor(q.id, cop, q.kind == PedKind.Gang)); v.go.SetActive(true); pedViews[q] = v; }
                 v.Dress(q.id, q.shirt, q.hair, cop && !q.swat, q.swat);
                 bool hostile = (cop && st >= 2) || (q.kind == PedKind.Gang && q.aggro);
                 int gun = hostile ? (q.swat ? Game.SMG : Game.PISTOL) : 0;
@@ -200,7 +202,7 @@ namespace WaveCity
             if (playerView.go.activeSelf != showP) playerView.go.SetActive(showP);
             if (showP)
             {
-                playerView.Dress(-7, 0xf07a2a, 0x2b1d14, false, false, 0x26384f, 0xd49a6a);
+                playerView.Dress(-7, 0xf07a2a, 0x3a2416, false, false, 0x26384f, 0xd9a47c);
                 playerView.Sync(P.x, P.y, P.a, P.walk, P.dead, P.cur, P.cool > -1.2f || g.inp.fire, P.punchT, w, dt);
             }
         }

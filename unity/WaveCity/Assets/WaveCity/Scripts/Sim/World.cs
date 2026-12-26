@@ -139,6 +139,13 @@ namespace WaveCity.Sim
             if (w.map == null || w.vx == null || w.hy == null) throw new FormatException("city.txt: missing MAP/VX/HY");
             foreach (var k in new[] { "safe", "hospital", "police", "gun1", "gun2", "spray1", "spray2", "bank", "garage", "static", "tide", "gang", "safeM" })
                 if (!w.L.ContainsKey(k)) throw new FormatException("city.txt: missing LOC " + k);
+            if (!w.L.ContainsKey("clubM"))
+            {   // first story marker: a walkable spot beside Club Tide, where a new game begins
+                var c = w.L["tide"]; var best = c;
+                foreach (var o in new[] { new V2(110, 0), new V2(-110, 0), new V2(0, 110), new V2(0, -110), new V2(60, 0), new V2(0, 60) })
+                    if (!Solid(w.TileAtP(c.x + o.x, c.y + o.y))) { best = new V2(c.x + o.x, c.y + o.y); break; }
+                w.L["clubM"] = best;
+            }
             return w;
         }
     }

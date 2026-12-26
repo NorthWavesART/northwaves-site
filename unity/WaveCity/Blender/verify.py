@@ -35,7 +35,7 @@ def main():
             if names[mk].parent != root: errs.append(mk + ' not child of root')
             d = names[mk].matrix_world.translation - o0
             if max(abs(d[i] - ax[i]) for i in range(3)) > 1e-3: errs.append('%s off: %s' % (mk, tuple(round(v, 3) for v in d)))
-        exp = EXPECT.get(name, VEH if name.startswith('veh_') else [])
+        exp = EXPECT.get(name, VEH if name.startswith('veh_') else EXPECT['ped'] if name.startswith('ped_') else [])
         for e in exp:
             if e not in names: errs.append('missing ' + e)
         for c, p in PARENTS.items():

@@ -37,7 +37,7 @@ built in Unity on the Universal Render Pipeline.
 ```
 Blender/                         Python that builds every asset in Blender, and the .blend sources
 Assets/WaveCity/Resources/
-  Models/*.fbx                   city, 8 vehicles, the character, props, weapons
+  Models/*.fbx                   city, 8 vehicles, 8 characters (the heroine + 7 townspeople), props, weapons
   Textures/*.png                 ground and facade textures
   Data/city.txt                  tile map, road graph, buildings, locations (collision + gameplay)
   Data/materials.txt             every material: colour, metallic, smoothness, emission, textures
@@ -55,6 +55,9 @@ Assets/WaveCity/Editor/          one-time project setup and model import setting
 - **Import-proof models.** Each FBX carries four marker empties (`_mo`, `_mx`, `_my`, `_mz`). The
   loader reads them to undo whatever axis and scale conversion the importer applied, so models
   face the right way whatever the export settings were.
+- **Eight character models.** `ped_hero` is the player; `ped`, `ped_m2..4` and `ped_f1..3` are the
+  townspeople, police and gangs. Each is about 15k triangles; if the frame rate suffers on a phone,
+  lower `sub` in `loft()` in `Blender/wc_chars_props.py` and rebuild.
 - **Characters and wheels are animated in code** (rigid parts with pivots set in Blender), so no
   Animator controllers or rigs are needed.
 - **Sound is synthesised** at start-up; there are no audio files.

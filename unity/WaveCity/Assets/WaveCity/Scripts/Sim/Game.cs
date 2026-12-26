@@ -157,7 +157,7 @@ namespace WaveCity.Sim
             foreach (var b in W.blocks) { b.active = false; foreach (var sp in b.spots) sp.car = null; }
             armed = true; endT = 0; t = 0; clock = 540; money = 500; heat = 0; evadeT = 0; story = 0; mission = null; tokens.Clear();
             banner = null; brief = null; zoneKey = ""; prompt = ""; kills = 0; ended = false; note = null; showEnd = false; shopOpen = false;
-            var safe = W.L["safe"];
+            var safe = fromSave ? W.L["safe"] : W.L["tide"];   // a new story begins outside Club Tide
             P.x = safe.x; P.y = safe.y; P.a = MathF.PI / 2; P.hp = 100; P.maxHp = 100; P.armor = 0; P.car = null; P.cur = FIST; P.cool = 0; P.bustT = 0; P.dead = false;
             for (int i = 0; i < 4; i++) { P.own[i] = i == 0; P.ammo[i] = 0; }
             var s = fromSave ? ParseSave() : null;

@@ -91,9 +91,21 @@ namespace WaveCity
         static readonly int[] PANTS = { 0x2c3e55, 0x3a3a3f, 0x5a4632, 0x1f2a38, 0x6b6f76, 0x2f4a3a };
         static readonly string[] GUN_MODELS = { null, "wpn_pistol", "wpn_smg", "wpn_shotgun" };
 
-        public PedView(Transform parent)
+        public readonly string model;
+        /// <summary>Character models built in Blender; the first is the player and the police.</summary>
+        public static readonly string[] MODELS = { "ped", "ped_m2", "ped_m3", "ped_m4", "ped_f1", "ped_f2", "ped_f3" };
+        /// <summary>Which model a person gets: stable per id so nobody changes body when re-entering view.</summary>
+        public static string ModelFor(int id, bool uniform, bool maleOnly)
         {
-            go = ModelLib.Spawn("ped", parent);
+            if (uniform) return MODELS[0];
+            int k = (id < 0 ? -id : id) * 7 + 3;
+            return maleOnly ? MODELS[k % 4] : MODELS[k % MODELS.Length];
+        }
+
+        public PedView(Transform parent, string model = "ped")
+        {
+            this.model = model;
+            go = ModelLib.Spawn(model, parent);
             tr = go.transform;
             hips = new Part3(tr, "hips"); torso = new Part3(tr, "torso"); head = new Part3(tr, "head");
             armL = new Part3(tr, "arm_l"); armR = new Part3(tr, "arm_r"); foreL = new Part3(tr, "forearm_l"); foreR = new Part3(tr, "forearm_r");
