@@ -71,6 +71,6 @@ module) and it rewrites the FBX, PNG and data files under `Assets/WaveCity/Resou
 
 The simulation (`Scripts/Sim`) is covered by a headless test run: traffic, all eight missions, the
 police response, shops, saving and a 20-minute random-input soak. The Unity scripts compile against
-Unity reference assemblies with both input backends. The project was **not opened in the Unity
+the Unity 6000.0.87f1 engine assemblies with both input backends. The project was **not opened in the Unity
 editor** when it was written, so the first import, the look in URP and the frame rate on real
 hardware still need a first run on a machine with Unity installed.
