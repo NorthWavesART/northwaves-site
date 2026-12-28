@@ -16,3 +16,4 @@
 *.apk
 *.aab
 *.blend1
+__pycache__/

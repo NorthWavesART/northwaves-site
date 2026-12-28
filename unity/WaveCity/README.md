@@ -37,9 +37,10 @@ built in Unity on the Universal Render Pipeline.
 ```
 Blender/                         Python that builds every asset in Blender, and the .blend sources
 Assets/WaveCity/Resources/
-  Models/*.fbx                   city, 8 vehicles, 8 characters (the heroine + 7 townspeople), props, weapons
-  Textures/*.png                 ground and facade textures
+  Models/*.fbx                   city, 8 vehicles, 20 people (npc_*), props, weapons
+  Textures/*.png                 ground and facade textures; People/ holds skin, clothes and hair
   Data/city.txt                  tile map, road graph, buildings, locations (collision + gameplay)
+  Data/people*                   who is who, their materials and the motion capture
   Data/materials.txt             every material: colour, metallic, smoothness, emission, textures
 Assets/WaveCity/Scripts/Sim/     the game itself, plain C# with no Unity dependency
 Assets/WaveCity/Scripts/         Unity layer: model loading, city, camera, input, HUD, audio
@@ -55,11 +56,13 @@ Assets/WaveCity/Editor/          one-time project setup and model import setting
 - **Import-proof models.** Each FBX carries four marker empties (`_mo`, `_mx`, `_my`, `_mz`). The
   loader reads them to undo whatever axis and scale conversion the importer applied, so models
   face the right way whatever the export settings were.
-- **Eight character models.** `ped_hero` is the player; `ped`, `ped_m2..4` and `ped_f1..3` are the
-  townspeople, police and gangs. Each is about 15k triangles; if the frame rate suffers on a phone,
-  lower `sub` in `loft()` in `Blender/wc_chars_props.py` and rebuild.
-- **Characters and wheels are animated in code** (rigid parts with pivots set in Blender), so no
-  Animator controllers or rigs are needed.
+- **Realistic people.** The heroine, 14 townspeople, 2 gang members, 2 police officers and a SWAT
+  officer are skinned, photo-textured characters from
+  [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT licence, see
+  `Assets/WaveCity/ThirdParty/Rocketbox/LICENSE.md`). `Blender/wc_people.py` converts them, picks who
+  plays what (the `PEOPLE` table) and bakes Rocketbox motion capture (idle, walk, run) to
+  `people_anim.bytes`. `Scripts/People.cs` blends the clips by speed and adds aiming, punching and
+  falling, so no Animator controllers are needed. 6,000-12,500 triangles each.
 - **Sound is synthesised** at start-up; there are no audio files.
 
 ## Rebuilding the art
@@ -70,7 +73,8 @@ module) and it rewrites the FBX, PNG and data files under `Assets/WaveCity/Resou
 ## Tested and not tested
 
 The simulation (`Scripts/Sim`) is covered by a headless test run: traffic, all eight missions, the
-police response, shops, saving and a 20-minute random-input soak. The Unity scripts compile against
+police response, shops, saving and a 20-minute random-input soak. The character animation code was run
+outside Unity against the real skeletons and its poses rendered in Blender. The Unity scripts compile against
 the Unity 6000.0.87f1 engine assemblies with both input backends. The project was **not opened in the Unity
 editor** when it was written, so the first import, the look in URP and the frame rate on real
 hardware still need a first run on a machine with Unity installed.

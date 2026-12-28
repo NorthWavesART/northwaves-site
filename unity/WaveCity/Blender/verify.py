@@ -5,20 +5,20 @@ import bpy
 import wc_common as C
 
 VEH = ['body', 'wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr', 'seat', 'light_fl', 'light_fr', 'light_rl', 'light_rr']
-EXPECT = {'ped': ['hips', 'torso', 'head', 'hair', 'cap', 'vest', 'arm_l', 'arm_r', 'forearm_l', 'forearm_r', 'leg_l', 'leg_r', 'shin_l', 'shin_r', 'hand_l', 'hand_r'],
-          'prop_signal': ['housing', 'red', 'yellow', 'green'], 'veh_police': VEH + ['lightbar'], 'veh_swat': VEH + ['lightbar']}
-PARENTS = {'forearm_l': 'arm_l', 'forearm_r': 'arm_r', 'shin_l': 'leg_l', 'shin_r': 'leg_r', 'hand_l': 'forearm_l', 'hand_r': 'forearm_r'}
+EXPECT = {'prop_signal': ['housing', 'red', 'yellow', 'green'], 'veh_police': VEH + ['lightbar'], 'veh_swat': VEH + ['lightbar']}
 
 def main():
-    mats = {l.split('|')[0] for l in open(os.path.join(C.DATA, 'materials.txt')) if l.strip()}
-    texs = {os.path.splitext(f)[0] for f in os.listdir(C.TEXTURES)}
-    for l in open(os.path.join(C.DATA, 'materials.txt')):
-        p = l.strip().split('|')
-        assert len(p) == 8, l
-        for t in p[5:7]: assert t == '-' or t in texs, 'missing texture ' + t
+    lines = [l.strip() for f in ('materials.txt', 'people_materials.txt') for l in open(os.path.join(C.DATA, f)) if l.strip()]
+    mats = {l.split('|')[0] for l in lines}
+    texs = {os.path.splitext(f)[0] for f in os.listdir(C.TEXTURES)} | {'People/' + os.path.splitext(f)[0] for f in os.listdir(os.path.join(C.TEXTURES, 'People'))}
+    BONES = open(os.path.join(C.DATA, 'people.txt')).read().split('\n')[1][5:].split('|')
+    for l in lines:
+        p = l.split('|')
+        assert len(p) in (8, 9), l
+        for t in p[5:7] + p[8:]: assert t == '-' or t in texs, 'missing texture ' + t
     ok = True; total = 0; used = set()
     print('%-16s %8s %8s  %s' % ('model', 'tris', 'kB', 'objects'))
-    for path in sorted(glob.glob(os.path.join(C.MODELS, '*.fbx'))):
+    for path in sorted(glob.glob(os.path.join(C.MODELS, (sys.argv[1] if len(sys.argv) > 1 else '*') + '.fbx'))):
         name = os.path.splitext(os.path.basename(path))[0]
         C.reset_scene()
         bpy.ops.import_scene.fbx(filepath=path)
@@ -35,11 +35,19 @@ def main():
             if names[mk].parent != root: errs.append(mk + ' not child of root')
             d = names[mk].matrix_world.translation - o0
             if max(abs(d[i] - ax[i]) for i in range(3)) > 1e-3: errs.append('%s off: %s' % (mk, tuple(round(v, 3) for v in d)))
-        exp = EXPECT.get(name, VEH if name.startswith('veh_') else EXPECT['ped'] if name.startswith('ped_') else [])
+        exp = EXPECT.get(name, VEH if name.startswith('veh_') else [])
+        if name.startswith('npc_'):
+            arm = names.get('rig'); sk = [o for o in obs if o.type == 'MESH']
+            if not arm or arm.type != 'ARMATURE': errs.append('no rig')
+            else: errs += ['missing bone ' + b for b in BONES if b not in arm.data.bones]
+            for o in sk:
+                if not any(m.type == 'ARMATURE' and m.object == arm for m in o.modifiers): errs.append('not skinned: ' + o.name)
+                loose = sum(1 for v in o.data.vertices if not v.groups)
+                if loose: errs.append('%d vertices without weights' % loose)
+                h = o.dimensions[2]
+                if not 1.5 < h < 2.1: errs.append('height %.2f' % h)
         for e in exp:
             if e not in names: errs.append('missing ' + e)
-        for c, p in PARENTS.items():
-            if c in names and names[c].parent and names[c].parent.name != p: errs.append('%s parent is %s' % (c, names[c].parent.name))
         tris = 0
         for o in obs:
             if o.type == 'MESH':

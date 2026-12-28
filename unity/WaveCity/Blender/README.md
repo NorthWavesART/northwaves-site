@@ -3,7 +3,7 @@
 Everything visual in the Unity project is generated here with Blender's Python API.
 
     pip install bpy            # or use Blender itself: blender -b -P build_assets.py
-    python build_assets.py     # textures + characters/props + vehicles + city (about 1 minute)
+    python build_assets.py     # textures + props + vehicles + city (about 1 minute)
     python verify.py           # re-imports every FBX and checks names, markers, materials
     python render_previews.py  # Cycles previews into ../Docs (a few minutes on CPU)
 
@@ -11,6 +11,8 @@ Everything visual in the Unity project is generated here with Blender's Python A
 
 Outputs
 - `../Assets/WaveCity/Resources/Models/*.fbx`, `Textures/*.png`, `Data/city.txt`, `Data/materials.txt`
+The people come from Microsoft Rocketbox (MIT) through `wc_people.py`; `preview_people.py` renders them.
+
 - `wavecity_city.blend`, `wavecity_vehicles.blend`, `wavecity_characters_props.blend` (open these to look at or edit the models)
 
 Conventions (the game code relies on them)

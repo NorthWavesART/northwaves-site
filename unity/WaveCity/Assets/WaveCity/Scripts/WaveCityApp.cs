@@ -43,7 +43,7 @@ namespace WaveCity
             g.loadRaw = () => PlayerPrefs.GetString(SaveKey, "");
             g.saveRaw = s => { PlayerPrefs.SetString(SaveKey, s); PlayerPrefs.Save(); };
 
-            MaterialLib.Load(); ModelLib.Reset();
+            MaterialLib.Load(); PeopleLib.Load(); ModelLib.Reset();
             // take over the scene's camera and lighting
             foreach (var l in Resources.FindObjectsOfTypeAll<Light>()) if (l.gameObject.scene.IsValid() && l.type == LightType.Directional) l.gameObject.SetActive(false);
             cam = Camera.main;
@@ -60,7 +60,7 @@ namespace WaveCity
             fx = new WorldFx(dyn, w, g);
             hud = new Hud(g, input);
             sfx = new Sfx(cam.gameObject);
-            playerView = new PedView(dyn, "ped_hero");
+            playerView = new PedView(dyn, "hero");
 
             hud.onNew = () => StartGame(false);
             hud.onContinue = () => StartGame(true);
@@ -192,18 +192,16 @@ namespace WaveCity
                 if (!vis) { if (has) { PoolPed(v); pedViews.Remove(q); } continue; }
                 bool isNew = !has;
                 bool cop = q.kind == PedKind.Cop;
-                if (!has) { v = TakePed(PedView.ModelFor(q.id, cop, q.kind == PedKind.Gang)); v.go.SetActive(true); pedViews[q] = v; }
-                v.Dress(q.id, q.shirt, q.hair, cop && !q.swat, q.swat);
+                if (!has) { v = TakePed(PeopleLib.For(q.id, cop ? (q.swat ? "swat" : "cop") : q.kind == PedKind.Gang ? "gang" : "civ")); v.Assign(q.id); v.go.SetActive(true); pedViews[q] = v; }
                 bool hostile = (cop && st >= 2) || (q.kind == PedKind.Gang && q.aggro);
                 int gun = hostile ? (q.swat ? Game.SMG : Game.PISTOL) : 0;
-                v.Sync(q.x, q.y, q.a, q.walk, q.dead, gun, hostile, 0, w, isNew ? 0 : dt);
+                v.Sync(q.x, q.y, q.a, q.dead, gun, hostile, 0, w, isNew ? 0 : dt);
             }
             bool showP = P.car == null;
             if (playerView.go.activeSelf != showP) playerView.go.SetActive(showP);
             if (showP)
             {
-                playerView.Dress(-7, 0xf07a2a, 0x3a2416, false, false, 0x26384f, 0xd9a47c);
-                playerView.Sync(P.x, P.y, P.a, P.walk, P.dead, P.cur, P.cool > -1.2f || g.inp.fire, P.punchT, w, dt);
+                playerView.Sync(P.x, P.y, P.a, P.dead, P.cur, P.cool > -1.2f || g.inp.fire, P.punchT, w, dt);
             }
         }
     }

@@ -97,27 +97,6 @@ def main(what):
         if 'rear' in what:
             camera(sc, (11.2 - 9, -15.5, 5.0), (11.2, 0, 0.6), 30); render(sc, os.path.join(SCRATCH, 'veh_rear.png'))
             camera(sc, (3.2 + 4.5, 5.5, 1.6), (3.2, 0, 0.7), 35); render(sc, os.path.join(SCRATCH, 'veh_close.png'))
-    if not what or 'characters' in what:
-        open_blend('wavecity_characters_props.blend'); sc = setup((1600, 900), 64)
-        ground(sc, 40)
-        looks = [('ped_hero', (0.94, 0.48, 0.16), (0.15, 0.22, 0.31), (0.85, 0.64, 0.49), (0.23, 0.14, 0.09)),
-                 ('ped', (0.20, 0.30, 0.55), (0.10, 0.13, 0.22), (0.83, 0.60, 0.42), (0.17, 0.11, 0.08)),
-                 ('ped_f1', (0.80, 0.25, 0.30), (0.17, 0.18, 0.22), (0.91, 0.72, 0.59), (0.45, 0.25, 0.12)),
-                 ('ped_m2', (0.30, 0.55, 0.38), (0.35, 0.28, 0.20), (0.66, 0.44, 0.28), (0.08, 0.07, 0.06)),
-                 ('ped_f2', (0.95, 0.85, 0.45), (0.20, 0.30, 0.45), (0.48, 0.29, 0.17), (0.06, 0.05, 0.05)),
-                 ('ped_m3', (0.25, 0.27, 0.33), (0.12, 0.13, 0.16), (0.94, 0.78, 0.66), (0.62, 0.48, 0.28)),
-                 ('ped_f3', (0.55, 0.22, 0.50), (0.42, 0.44, 0.46), (0.83, 0.60, 0.42), (0.75, 0.62, 0.35)),
-                 ('ped_m4', (0.85, 0.87, 0.90), (0.45, 0.40, 0.30), (0.83, 0.60, 0.42), (0.30, 0.18, 0.10))]
-        n = len(looks)
-        for k, (nm, shirt, pants, skin, hair) in enumerate(looks):
-            src = bpy.data.objects[nm]
-            obs = [src] + [o for o in bpy.data.objects if o.name.startswith(nm + '.')]
-            place(src, obs, ((k - (n - 1) / 2) * 0.66, 0, 0), (k - (n - 1) / 2) * -0.10,
-                  paint={'shirt': shirt, 'pants': pants, 'skin': skin, 'hair': hair}, hide=('cap', 'vest'))
-        for o in bpy.data.objects:
-            if o.name.startswith(('prop_', 'wpn_')): o.hide_render = True
-        camera(sc, (0.0, 7.2, 1.25), (0.0, 0, 0.92), 50); render(sc, 'preview_characters.png')
-        camera(sc, (-2.1, 2.6, 1.50), (-2.31, 0, 1.38), 60); render(sc, 'preview_faces.png')
     if not what or 'city' in what or 'street' in what:
         import wc_city_preview; wc_city_preview.run(what, setup, camera, render, append_model, open_blend)
 

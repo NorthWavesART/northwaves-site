@@ -189,7 +189,7 @@ namespace WaveCity.Sim
 
         public Ped MakePed(PedKind kind, float x, float y, bool swat = false)
         {
-            var p = new Ped { id = idc++, kind = kind, swat = swat, x = x, y = y, a = Rand(TAU), speed = Rand(42, 70), dir = RandI(4), cool = Rand(.3f, 1), walk = Rand(10) };
+            var p = new Ped { id = idc++, kind = kind, swat = swat, x = x, y = y, a = Rand(TAU), speed = Rand(12, 18), dir = RandI(4), cool = Rand(.3f, 1), walk = Rand(10) };
             p.hp = kind == PedKind.Cop ? (swat ? 160 : 100) : kind == PedKind.Gang ? 90 : 60;
             p.shirt = kind == PedKind.Cop ? (swat ? 0x1c1e26 : 0x274690) : kind == PedKind.Gang ? 0xc2389b : Pick(SHIRTS);
             p.hair = kind == PedKind.Cop ? 0x10131c : Pick(HAIRS);
@@ -296,7 +296,7 @@ namespace WaveCity.Sim
         void EjectDriver(Car c, bool flee)
         {
             V2 pos; FreeSide(c, out pos);
-            if (c.driver == Driver.Cop) { var p = MakePed(PedKind.Cop, pos.x, pos.y, c.type == "swat"); p.speed = 165; }
+            if (c.driver == Driver.Cop) { var p = MakePed(PedKind.Cop, pos.x, pos.y, c.type == "swat"); p.speed = 56; }
             else if (c.driver == Driver.AI) { var p = MakePed(PedKind.Civ, pos.x, pos.y); if (flee) { p.fleeT = 8; p.fa = Rand(TAU); } }
             c.driver = Driver.None; c.ai = null;
         }
@@ -466,7 +466,7 @@ namespace WaveCity.Sim
                 if (MathF.Abs(v) < 40)
                 { // deploy officers
                     bool swat = c.type == "swat";
-                    for (int k = 0; k < 2; k++) { var s = SidePos(c, k); if (!Blocked(s.x, s.y, 7)) { var p = MakePed(PedKind.Cop, s.x, s.y, swat); p.speed = 165; } }
+                    for (int k = 0; k < 2; k++) { var s = SidePos(c, k); if (!Blocked(s.x, s.y, 7)) { var p = MakePed(PedKind.Cop, s.x, s.y, swat); p.speed = 56; } }
                     c.driver = Driver.None; c.ai = null;
                 }
                 return;
@@ -632,7 +632,7 @@ namespace WaveCity.Sim
                 bool los = d < 520 && LOS(p.x, p.y, P.x, P.y); float ang = MathF.Atan2(dy, dx);
                 face = ang; hasFace = true; p.cool -= dt;
                 bool cop = p.kind == PedKind.Cop, shootOK = !cop || st >= 2; float keep = cop ? (st >= 2 ? 150 : 16) : 200;
-                float spd = cop ? (st >= 3 ? 185 : 165) : 120;
+                float spd = cop ? (st >= 3 ? 62 : 56) : 50;
                 if (p.sideT > 0) { p.sideT -= dt; mx = MathF.Cos(p.sideA) * spd; my = MathF.Sin(p.sideA) * spd; }
                 else if (d > keep || !los) { mx = MathF.Cos(ang) * spd; my = MathF.Sin(ang) * spd; }
                 if (shootOK && los && d < (cop ? 300 : 340) && p.cool <= 0)
@@ -648,7 +648,7 @@ namespace WaveCity.Sim
             }
             else if (p.fleeT > 0)
             {
-                p.fleeT -= dt; mx = MathF.Cos(p.fa) * 150; my = MathF.Sin(p.fa) * 150;
+                p.fleeT -= dt; mx = MathF.Cos(p.fa) * 48; my = MathF.Sin(p.fa) * 48;
                 if (p.stuck > .35f) { p.fa += (Rand() < .5f ? 1 : -1) * MathF.PI / 2; p.stuck = 0; }
             }
             else
@@ -893,7 +893,7 @@ namespace WaveCity.Sim
                 float f = inp.moveY, r = inp.moveX;
                 if (inp.stickTurns) { P.a = Wrap(P.a + inp.moveX * 2.4f * dt); r = 0; }
                 float mx = MathF.Cos(P.a) * f - MathF.Sin(P.a) * r, my = MathF.Sin(P.a) * f + MathF.Cos(P.a) * r;
-                float m = Hyp(mx, my), sp = inp.sprint || (inp.stickTurns && m > .9f) ? 235 : 150;
+                float m = Hyp(mx, my), sp = inp.sprint || (inp.stickTurns && m > .9f) ? 68 : 34;
                 if (m > 0) { float k = MathF.Min(1, m) / m; P.x += mx * k * sp * dt; P.y += my * k * sp * dt; P.walk += sp * dt * .22f; }
                 float dx, dy; if (PushOut(P.x, P.y, P.r, out dx, out dy)) { P.x += dx; P.y += dy; }
                 if (inp.autoAim)

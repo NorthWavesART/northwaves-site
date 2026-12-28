@@ -1,4 +1,4 @@
-"""City preview renders (aerial + street level with a few cars and pedestrians)."""
+"""City preview renders (aerial + street level with a few cars)."""
 import math, os
 
 def run(what, setup, camera, render, append_model, open_blend):
@@ -15,8 +15,6 @@ def run(what, setup, camera, render, append_model, open_blend):
                 'veh_sports': (0.90, 0.49, 0.13), 'veh_truck': (0.75, 0.22, 0.17)}
         for n, x, y, r in cars:
             append_model('wavecity_vehicles.blend', n, (x, y, 0), math.radians(r), paint={'paint': cols[n]})
-        for k, (x, y, r) in enumerate([(cx - 12, cy - 6.3, 80), (cx - 19, cy - 7.0, -100), (cx - 26, cy + 6.2, 200), (cx - 9, cy + 6.6, 30)]):
-            append_model('wavecity_characters_props.blend', 'ped', (x, y, 0.16), math.radians(r), paint={'shirt': [(0.83, 0.33, 0.33), (0.35, 0.70, 0.41), (0.88, 0.75, 0.31), (0.6, 0.42, 0.83)][k]}, hide=('cap', 'vest'))
         camera(sc, (cx - 30, cy - 5.6, 2.3), (cx + 5, cy + 1.5, 3.5), 24); render(sc, 'preview_street.png')
         if 'extra' in what:
             camera(sc, (cx - 9, cy - 9, 7), (cx + 3, cy + 3, 1.0), 24); render(sc, os.path.join(os.environ.get('WC_SCRATCH', '.'), 'junction.png'))

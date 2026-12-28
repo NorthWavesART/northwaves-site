@@ -22,7 +22,7 @@ namespace WaveCity.EditorTools
             EditorApplication.delayCall += () =>
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return;
-                if (File.Exists(ScenePath) && Directory.Exists(MatDir)) return;
+                if (File.Exists(ScenePath) && File.Exists(MatDir + "/cutout.mat")) return;
                 try { Run(); } catch (Exception e) { Debug.LogWarning("Wave City setup: " + e); }
             };
         }
@@ -46,7 +46,7 @@ namespace WaveCity.EditorTools
             foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { WaveCityModelImport.ModelDir.TrimEnd('/') }))
             {
                 var mi = AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid)) as ModelImporter;
-                if (mi != null && WaveCityModelImport.Configure(mi)) mi.SaveAndReimport();
+                if (mi != null && WaveCityModelImport.Configure(mi, mi.assetPath)) mi.SaveAndReimport();
             }
         }
 
@@ -99,7 +99,7 @@ namespace WaveCity.EditorTools
         public static void BakeMaterials()
         {
             EnsureFolder(MatDir);
-            foreach (var kind in new[] { "opaque", "opaque_emissive", "transparent", "transparent_emissive", "unlit" })
+            foreach (var kind in new[] { "opaque", "opaque_emissive", "transparent", "transparent_emissive", "unlit", "opaque_normal", "cutout" })
             {
                 string path = MatDir + "/" + kind + ".mat";
                 var m = MaterialLib.MakeBase(kind);

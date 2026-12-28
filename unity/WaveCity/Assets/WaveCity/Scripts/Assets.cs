@@ -20,10 +20,10 @@ namespace WaveCity
 
     public sealed class MatDef
     {
-        public string name, albedoTex, emissionTex;
+        public string name, albedoTex, emissionTex, normalTex;
         public Color color, emission;
         public float metallic, smoothness;
-        public bool transparent, tint, night, emissive, unlit;
+        public bool transparent, tint, night, emissive, unlit, cutout;
     }
 
     public static class MaterialLib
@@ -43,7 +43,8 @@ namespace WaveCity
             urp = GraphicsSettings.currentRenderPipeline != null && Shader.Find("Universal Render Pipeline/Lit") != null;
             var ta = Resources.Load<TextAsset>("Data/materials");
             if (ta == null) { Debug.LogError("Wave City: Resources/Data/materials.txt is missing."); return; }
-            foreach (var raw in ta.text.Replace("\r", "").Split('\n'))
+            var people = Resources.Load<TextAsset>("Data/people_materials");
+            foreach (var raw in (ta.text + "\n" + (people != null ? people.text : "")).Replace("\r", "").Split('\n'))
             {
                 string line = raw.Trim();
                 if (line.Length == 0 || line[0] == '#') continue;
@@ -55,7 +56,8 @@ namespace WaveCity
                 var e = Floats(p[4]); d.emission = new Color(e[0], e[1], e[2], 1);
                 d.albedoTex = Dash(p[5]); d.emissionTex = Dash(p[6]);
                 foreach (var f in p[7].Split(','))
-                    switch (f.Trim()) { case "transparent": d.transparent = true; break; case "tint": d.tint = true; break; case "night": d.night = true; break; case "emissive": d.emissive = true; break; case "unlit": d.unlit = true; break; }
+                    switch (f.Trim()) { case "transparent": d.transparent = true; break; case "cutout": d.cutout = true; break; case "tint": d.tint = true; break; case "night": d.night = true; break; case "emissive": d.emissive = true; break; case "unlit": d.unlit = true; break; }
+                if (p.Length > 8) d.normalTex = Dash(p[8]);
                 Defs[d.name] = d;
             }
         }
@@ -152,6 +154,15 @@ namespace WaveCity
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_ALPHABLEND_ON");
                 m.renderQueue = (int)RenderQueue.Transparent;
             }
+            if (kind == "cutout")
+            {   // hair cards, lashes: alpha tested. The meshes already hold both sides, so back faces stay culled
+                m.SetOverrideTag("RenderType", "TransparentCutout");
+                if (m.HasProperty("_AlphaClip")) m.SetFloat("_AlphaClip", 1);
+                if (m.HasProperty("_Mode")) m.SetFloat("_Mode", 1);
+                if (m.HasProperty("_Cutoff")) m.SetFloat("_Cutoff", .35f);
+                m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = (int)RenderQueue.AlphaTest;
+            }
+            if (kind == "opaque_normal") m.EnableKeyword("_NORMALMAP");
             if (kind.EndsWith("_emissive"))
             {
                 m.EnableKeyword("_EMISSION");
@@ -164,7 +175,7 @@ namespace WaveCity
         static Material Build(MatDef d, Color col)
         {
             bool em = d.night || d.emissive || d.emissionTex != null || d.emission.maxColorComponent > 0.001f;
-            string kind = KindOf(d.unlit, d.transparent, em);
+            string kind = d.cutout ? "cutout" : d.normalTex != null ? "opaque_normal" : KindOf(d.unlit, d.transparent, em);
             var tpl = Template(kind);
             var m = tpl != null ? new Material(tpl) : MakeBase(kind);
             m.name = d.name;
@@ -172,6 +183,8 @@ namespace WaveCity
             if (m.HasProperty("_Color")) m.SetColor("_Color", col);
             var at = Tex(d.albedoTex);
             if (at != null) { if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", at); if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", at); }
+            var nt = Tex(d.normalTex);
+            if (nt != null && m.HasProperty("_BumpMap")) { m.SetTexture("_BumpMap", nt); m.EnableKeyword("_NORMALMAP"); }
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", d.metallic);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", d.smoothness);
             if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", d.smoothness);
