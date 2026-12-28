@@ -45,6 +45,20 @@ TMP = os.environ.get('WC_SCRATCH', '/tmp')
 def quat(m):
     return m.to_quaternion().normalized()
 
+def unbrand(mat, im):
+    """Paints out a brand name and a cartoon print, on the 1024 px colour textures."""
+    from PIL import Image, ImageFilter
+    if mat == 'm022_body':
+        px = im.load()
+        for y in range(506, 534):
+            for x in range(530, 578):
+                if min(px[x, y][:3]) > 34: px[x, y] = (25, 25, 26)
+    elif mat == 'm017_body':
+        box = (446, 544, 600, 696); w, h = box[2] - box[0], box[3] - box[1]
+        mask = Image.new('L', (w, h), 0); mask.paste(255, (8, 8, w - 8, h - 8)); mask = mask.filter(ImageFilter.GaussianBlur(4))
+        im.paste(im.crop((446, 200, 446 + w, 200 + h)), box[:2], mask)
+    return im
+
 def textures(folder, mat, png):
     from PIL import Image, ImageFilter
     files = {os.path.basename(f).lower(): f for f in glob.glob(folder + '/Textures/*.tga')}
@@ -59,6 +73,7 @@ def textures(folder, mat, png):
             fill = pre.convert('RGBa').resize((64, 64), Image.BOX).filter(ImageFilter.GaussianBlur(2)).convert('RGBA').resize(im.size, Image.BILINEAR).convert('RGB')
             fill.paste(im.convert('RGB'), (0, 0), a.point(lambda v: 255 if v > 40 else 0)); fill.putalpha(a); im = fill
         if max(im.size) > size: im = im.resize([max(1, round(v * size / max(im.size))) for v in im.size], Image.LANCZOS)
+        if name.endswith('_color'): im = unbrand(mat, im)
         im.save(os.path.join(NPC, name + ('.png' if alpha else '.jpg')), **({'optimize': True} if alpha else {'quality': 90}))
     big = 1024 if mat.endswith(('_body', '_head', '_opacity')) else 512
     out(src, mat + '_color', big, png)
