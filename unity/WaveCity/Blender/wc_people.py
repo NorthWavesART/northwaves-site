@@ -36,6 +36,7 @@ CLIPS = {  # name: (file, first frame, last frame, step, kind)
     'f_idle': ('static/f_idle_neutral_01', 1, 300, 3, 'loop'), 'm_idle': ('static/m_idle_neutral_01', 1, 300, 3, 'loop'),
     'f_walk': ('xy/f_walk_neutral_01', None, None, 1, 'move'), 'm_walk': ('xy/m_walk_neutral_01', None, None, 1, 'move'),
     'f_run': ('xy/f_run_neutral_01', None, None, 1, 'move'), 'm_run': ('xy/m_run_neutral_01', None, None, 1, 'move'),
+    'f_fast': ('xy/f_run_fast_01', None, None, 1, 'move'), 'm_fast': ('xy/m_run_fast_01', None, None, 1, 'move'),
     'hero_walk': ('xy/f_walk_cool_01', None, None, 1, 'move'),
 }
 FLIP = Quaternion((0, 0, 1), math.pi)       # Rocketbox faces -Y, the game's models face +Y

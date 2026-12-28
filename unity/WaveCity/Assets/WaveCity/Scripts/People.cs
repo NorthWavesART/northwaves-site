@@ -102,7 +102,7 @@ namespace WaveCity
         public readonly GameObject go; public readonly string model;
         readonly Transform tr; readonly PersonDef def; readonly SkinnedMeshRenderer skin;
         readonly Transform[] bones; readonly Quaternion[] rest, pose; // rest: bone rotation in holder space as imported
-        readonly Clip idle, walk, run;
+        readonly Clip idle, walk, run, fast;
         readonly GameObject[] guns = new GameObject[4];
         static readonly string[] GUN_MODELS = { null, "wpn_pistol", "wpn_smg", "wpn_shotgun" };
         readonly int iUaL, iFaL, iHaL, iUaR, iFaR, iHaR; readonly Vector3 armDirL, armDirR;
@@ -116,7 +116,7 @@ namespace WaveCity
             skin = go.GetComponentInChildren<SkinnedMeshRenderer>(true);
             if (!PeopleLib.Defs.TryGetValue(name, out def)) def = new PersonDef { name = name, pelvisH = .92f, restInv = new Quaternion[0] };
             string s = def.female ? "f" : "m";
-            PeopleLib.Clips.TryGetValue(s + "_idle", out idle); PeopleLib.Clips.TryGetValue(s + "_run", out run);
+            PeopleLib.Clips.TryGetValue(s + "_idle", out idle); PeopleLib.Clips.TryGetValue(s + "_run", out run); PeopleLib.Clips.TryGetValue(s + "_fast", out fast);
             if (name != "hero" || !PeopleLib.Clips.TryGetValue("hero_walk", out walk)) PeopleLib.Clips.TryGetValue(s + "_walk", out walk);
             int n = PeopleLib.Body.Length; bones = new Transform[n]; rest = new Quaternion[n]; pose = new Quaternion[n];
             var inv = Quaternion.Inverse(tr.rotation); int missing = 0;
@@ -184,14 +184,15 @@ namespace WaveCity
             aim = Mathf.MoveTowards(aim, armed && aiming ? 1 : 0, dt * 7); punch = Mathf.MoveTowards(punch, punchT > 0 && !dead ? 1 : 0, dt * 12);
             Gun(armed ? gun : 0);
 
-            float ww = Mathf.Clamp01((speed - .15f) / .9f), rw = Mathf.Clamp01((speed - 2.1f) / 1.3f);
+            float ww = Mathf.Clamp01((speed - .15f) / .9f), rw = Mathf.Clamp01((speed - 2.1f) / 1.3f), fw = Mathf.Clamp01((speed - 4.6f) / 1.6f);
             float stride = Mathf.Lerp(walk != null ? walk.stride : 1.3f, run != null ? run.stride : 2.1f, rw);
+            if (fast != null) stride = Mathf.Lerp(stride, fast.stride, fw);
             if (!dead) { phase = Mathf.Repeat(phase + Mathf.Min(2.7f, speed / Mathf.Max(.5f, stride)) * dt, 1); idleT += dt; }
             if (idle == null || def.restInv.Length < bones.Length) return;
             if (skin != null && !skin.isVisible && !armed) return;                      // off screen: keep the clock, skip the bones
 
             Vector3 pel = Vector3.up;
-            Mix(idle, idleT / idle.Length, 1, ref pel); Mix(walk, phase, ww, ref pel); Mix(run, phase, rw * ww, ref pel);
+            Mix(idle, idleT / idle.Length, 1, ref pel); Mix(walk, phase, ww, ref pel); Mix(run, phase, rw * ww, ref pel); Mix(fast, phase, fw * rw, ref pel);
             for (int i = 0; i < pose.Length; i++) pose[i] = pose[i] * def.restInv[i];     // now rotations away from the rest pose
             if (aim > 0 || punch > 0)
             {
