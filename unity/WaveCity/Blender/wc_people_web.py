@@ -1,5 +1,5 @@
 """Packs the people for the browser game (../../../people/*.js). Run after wc_people.py:
-  WC_ROCKETBOX=<rocketbox folder> python wc_people_web.py <out folder> [name ...] | anim | guns
+  WC_ROCKETBOX=<rocketbox folder> python wc_people_web.py <out folder> [name ...] | anim | guns | life
 <name>.js holds the mesh and everyday textures, hd/<name>.js the sharp ones for the character being played.
 Each file calls WCP(name, data). Everything is base64 inside a script, so the game also works from file://.
 Coordinates: Blender (x right, y forward, z up) becomes (y, z, x), i.e. the game's x forward, y up, z right."""
@@ -156,9 +156,21 @@ def guns(out):
         o[g] = dict(p=P, n=N, k=K)
     write(out, 'guns', o)
 
+# extra clips for the browser game only: street life and the club
+LIFE = {'%s_%s' % (g, n): ('static/' + f, 1, last, step, 'loop') for g, n, f, last, step in [
+    ('f', 'dance', 'f_dancing_cool', 420, 2), ('f', 'dance2', 'f_dancing_neutral', 420, 2), ('m', 'dance', 'm_dancing_cool', 420, 2), ('m', 'dance2', 'm_dancing_neutral', 420, 2),
+    ('f', 'talk', 'f_gestic_talk_relaxed_01', 300, 3), ('m', 'talk', 'm_gestic_talk_relaxed_01', 300, 3), ('f', 'listen', 'f_gestic_listen_neutral_01', 300, 3), ('m', 'listen', 'm_gestic_listen_neutral_01', 300, 3),
+    ('f', 'phone', 'f_cell_phone_textmessage', 300, 3), ('m', 'phone', 'm_cell_phone_textmessage', 300, 3)]}
+def life(out):
+    import tempfile
+    keep, WP.CLIPS, C.DATA = C.DATA, LIFE, tempfile.mkdtemp()
+    try: WP.bake(os.environ['WC_ROCKETBOX']); write(out, 'anim2', dict(nf=30, data=b64(open(os.path.join(C.DATA, 'people_anim.bytes'), 'rb').read())))
+    finally: C.DATA = keep
+
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); body, fing, npc = table()
-    for a in sys.argv[2:] or list(npc) + ['anim', 'guns']:
+    for a in sys.argv[2:] or list(npc) + ['anim', 'guns', 'life']:
         if a == 'guns': guns(out)
+        elif a == 'life': life(out)
         elif a == 'anim': write(out, 'anim', dict(bones=body, nf=len(fing), data=b64(open(os.path.join(C.DATA, 'people_anim.bytes'), 'rb').read()), who={k: [v['role'], int(v['fem'])] for k, v in npc.items()}))
         else: person(out, a, body, fing, npc, clips(len(body), len(fing)))
