@@ -1,4 +1,4 @@
-// Valmora - core: helpers, settings, shared shader changes (sun shadow cascades, haze, street light), procedural materials.
+// Solvik - core: helpers, settings, shared shader changes (sun shadow cascades, haze, street light), procedural materials.
 'use strict';
 {
 const S = window.SIM;
@@ -88,6 +88,7 @@ S.buildMaterials = function* () {
    if (uRain > .01 && length(vWP - cameraPosition) < 26.) { vec2 rp = vWP.xz * 3.2, ri = floor(rp), rf = fract(rp) - .5; float ro = h21(ri), rt = fract(uTime * 1.3 + ro), rd = length(rf - (vec2(h21(ri + 7.), h21(ri + 3.)) - .5) * .5), rw = sin((rd - rt * .5) * 60.) * smoothstep(.08, 0., abs(rd - rt * .45)) * (1. - rt); normal = normalize(normal + (viewMatrix * vec4(normalize(vec3(rf.x, 0., rf.y) + .0001) * rw * .35 * uRain, 0.)).xyz); }
    normal = normalize(mix(normal, geometryNormal, pud * .92));`], ['#include <aomap_fragment>', '#include <aomap_fragment>\n reflectedLight.indirectSpecular *= 1. - .62 * uWet;']];
   const ground = (name, o, pk = '1.') => { M[name] = S.ext(std(o), 'gnd' + pk + (o.normalMap ? 'n' : ''), { r: wetR.map(([a, b]) => [a, b.replace('PUDK', pk)]) }); };
+  S.ground = (name, m, pk, o = {}) => S.ext(m, 'g2' + name, { u: o.u, f: o.f, r: wetR.map(([a, b]) => [a, b.replace('PUDK', pk)]).concat(o.r ? [['#include <map_fragment>', o.r + '\n#include <map_fragment>']] : []).concat(o.x || []) });
   { // asphalt: stone chips in tar, worn lighter tracks, hairline cracks, tar repairs
     const N = big, a = fb(N, 4, 6, 3), g = TX.noise(N, N / 3 | 0, 9), g2 = TX.noise(N, N / 2, 12), k = fb(N, 6, 5, 21), H = new Float32Array(N * N); let ck = new Float32Array(N * N); for (let i = 0; i < ck.length; i++) ck[i] = Math.pow(1 - Math.min(1, Math.abs(k[i] - .5) * 260), 2) * (a[i] > .62 ? .8 : 0);
     const t = TX.map(N, (i, x, y, o) => { const chip = g[i] * .55 + g2[i] * .45, s = 64 + (a[i] - .5) * 22 + (chip - .5) * 44 + (chip > .8 ? 16 : 0) - ck[i] * 30; H[i] = chip * .5 - ck[i] * .8; o[0] = s * 1.02; o[1] = s; o[2] = s * .975; o[3] = 205 + (a[i] - .5) * 50 - (chip > .8 ? 34 : 0); });
