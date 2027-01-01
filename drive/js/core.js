@@ -16,7 +16,7 @@ S.PRESETS = {
   high:      { scale: 1, shadow: 2048, cascades: 3, far: 1000, trees: 85, mirrors: 2, mirrorRes: 288, traffic: 32, people: 10, post: 1, aniso: 8, tex: 1, reflect: 256 },
   ultra:     { scale: 1.25, shadow: 4096, cascades: 3, far: 1400, trees: 120, mirrors: 3, mirrorRes: 420, traffic: 42, people: 14, post: 1, aniso: 16, tex: 1, reflect: 256 },
   cinematic: { scale: 1.6, shadow: 4096, cascades: 3, far: 1600, trees: 170, mirrors: 3, mirrorRes: 512, traffic: 48, people: 16, post: 1, aniso: 16, tex: 1, reflect: 512 } };
-const DEF = { quality: S.MOBILE ? 'medium' : 'high', q: null, adaptive: true, fov: 88, volume: .8, units: 'kmh', gearbox: 'auto', assists: { abs: true, tc: true, esc: true }, steerHelp: true, density: 1, hud: true, headMove: true, sens: 1, paint: 0, trim: 0, rim: 0, tilt: false };
+const DEF = { quality: S.MOBILE ? 'medium' : 'high', q: null, adaptive: true, fov: 88, volume: .8, units: 'kmh', gearbox: 'auto', clutch: 'help', assists: { abs: true, tc: true, esc: true }, steerHelp: true, density: 1, hud: true, headMove: true, sens: 1, paint: 0, trim: 0, rim: 0, tilt: false };
 S.store = { get(k) { try { return JSON.parse(localStorage.getItem('valmora.' + k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('valmora.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
 S.set = Object.assign({}, DEF, S.store.get('settings') || {}); S.set.assists = Object.assign({}, DEF.assists, S.set.assists); if (!S.PRESETS[S.set.quality] && S.set.quality !== 'custom') S.set.quality = DEF.quality;
 { const m = /[#&]q-(\w+)/.exec(location.hash); if (m && S.PRESETS[m[1]]) { S.set.quality = m[1]; S.set.q = null; } }
