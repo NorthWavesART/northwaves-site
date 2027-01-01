@@ -1,5 +1,5 @@
 // Solvik - loose things you meet up close: tools, quay gear, market goods, café furniture. Every thing is drawn once as code,
-// then all things of one place are merged by material, so a full workshop costs about ten draw calls.
+// then all things of one place are merged by material, so a full workshop costs about twenty draw calls.
 'use strict';
 {
 const S = window.SIM, { clamp, lerp } = S, C = S.city, W = S.world, V = THREE.Vector3, TAU = Math.PI * 2, H = Math.PI / 2;
