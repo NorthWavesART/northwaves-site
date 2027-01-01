@@ -36,5 +36,5 @@ let rn; function rainInit(scene) { const n = S.MOBILE ? 900 : 2600, P = new Floa
   #include <tonemapping_fragment>
   #include <encodings_fragment>
  }` }); rn = K.rainObj = new THREE.LineSegments(g, m); rn.frustumCulled = false; rn.renderOrder = 4; rn.visible = false; scene.add(rn); }
-K.rainAt = (eye, vel, car) => { rn.visible = K.rain > .02; if (!rn.visible) return; const u = rn.material.uniforms; u.uC.value.copy(eye); u.uV.value.copy(vel); u.uM.value.copy(S.models.hero.matrixWorld).invert(); };
+K.rainAt = (eye, vel, car) => { rn.visible = K.rain > .02 && !S.rooms.cur; if (!rn.visible) return; const u = rn.material.uniforms; u.uC.value.copy(eye); u.uV.value.copy(vel); u.uM.value.copy(S.models.hero.matrixWorld).invert(); };
 }
